@@ -4,6 +4,7 @@
 
 **Clean dark Wallpaper Engine clock with weather, Spotify seekbar, and live PC stats.**
 
+[![Steam Workshop](https://img.shields.io/badge/Steam_Workshop-Subscribe-1b2838?style=for-the-badge&logo=steam&logoColor=white)](https://steamcommunity.com/sharedfiles/filedetails/?id=3866577850)
 [![Download Deskbar.zip](https://img.shields.io/badge/Download-Deskbar.zip-9a6bff?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Fluffez/deskbar/releases/latest/download/Deskbar.zip)
 [![Latest Release](https://img.shields.io/github/v/release/Fluffez/deskbar?style=for-the-badge&color=27272a&labelColor=18181b)](https://github.com/Fluffez/deskbar/releases/latest)
 [![License](https://img.shields.io/badge/License-MIT-27272a?style=for-the-badge&labelColor=18181b)](LICENSE)
@@ -18,12 +19,13 @@
 
 ## Install
 
-1. Click **[Download Deskbar.zip](https://github.com/Fluffez/deskbar/releases/latest/download/Deskbar.zip)** above and extract it to a folder.
-2. Double-click **`SETUP.cmd`**.
+1. Subscribe on **[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3866577850)**.
+2. Click **[Download Deskbar.zip](https://github.com/Fluffez/deskbar/releases/latest/download/Deskbar.zip)** above and extract it to a folder.
+3. Double-click **`SETUP.cmd`**.
    - Installs the local helper (`127.0.0.1:47811`, no external telemetry).
    - Installs and configures **LibreHardwareMonitor** (`127.0.0.1:8085`) for temps, fans, and clocks *(approve the Windows prompt once)*.
    - Copies **Deskbar** into Wallpaper Engine.
-3. Open **Wallpaper Engine** → **Installed** → **Deskbar** → **OK**.
+4. Open **Wallpaper Engine** → **Installed** → **Deskbar** → **OK**.
 
 > For smooth animations on desktop, set **Settings → Performance → FPS** to **60** or **144**. Keep **Other application fullscreen** set to **Pause** so games lose ~0 FPS.
 
