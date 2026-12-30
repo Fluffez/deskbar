@@ -21,7 +21,7 @@
 
 1. Subscribe on **[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3866577850)**.
 2. Click **[Download Deskbar.zip](https://github.com/Fluffez/deskbar/releases/latest/download/Deskbar.zip)** above and extract it to a folder.
-3. Double-click **`SETUP.cmd`**.
+3. Run as administrator  **`SETUP.cmd`**.
    - Installs the local helper (`127.0.0.1:47811`, no external telemetry).
    - Installs and configures **LibreHardwareMonitor** (`127.0.0.1:8085`) for temps, fans, and clocks *(approve the Windows prompt once)*.
    - Copies **Deskbar** into Wallpaper Engine.
