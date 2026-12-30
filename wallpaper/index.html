@@ -480,8 +480,10 @@
     #c-music   { grid-column: 1; grid-row: 4 / 6; }
     #c-perf    { grid-column: 2; grid-row: 2 / 4; }
     #c-sensors { grid-column: 2; grid-row: 4 / 6; }
-    main:has(#c-sensors.off) #c-perf,
-    main:has(#c-sensors.idle) #c-perf { grid-row: 2 / 6; }
+    html[data-layout="bento"] main:has(#c-sensors.off) #c-perf,
+    html[data-layout="bento"] main:has(#c-sensors.idle) #c-perf,
+    html[data-layout="reversed"] main:has(#c-sensors.off) #c-perf,
+    html[data-layout="reversed"] main:has(#c-sensors.idle) #c-perf { grid-row: 2 / 6; }
     #c-disks   { grid-column: 3; grid-row: 2; }
     #c-net     { grid-column: 3; grid-row: 3; }
     #c-top     { grid-column: 3; grid-row: 4; }
@@ -755,6 +757,38 @@
     html[data-layout="leftdock"] .gauge .val { font-size: 26px; }
     html[data-layout="leftdock"] .gauges > div { max-width: 112px; }
     html[data-layout="leftdock"] #s-cores   { display: none; }
+
+
+    /* Dock layout polish: prevent Sensors fan/RPM clipping & keep header single-line */
+    html[data-layout="rightdock"] main,
+    html[data-layout="leftdock"] main {
+      grid-template-rows: auto minmax(0, .92fr) minmax(0, .94fr) minmax(0, 1.28fr) minmax(0, .86fr);
+    }
+    html[data-layout="rightdock"] .clock .date,
+    html[data-layout="leftdock"] .clock .date { font-size: 13.5px; white-space: nowrap; }
+    html[data-layout="rightdock"] .clock .date-sub,
+    html[data-layout="leftdock"] .clock .date-sub { display: none; }
+    html[data-layout="rightdock"] .card,
+    html[data-layout="leftdock"] .card { padding: 12px 15px; }
+    html[data-layout="rightdock"] .card h2,
+    html[data-layout="leftdock"] .card h2 { margin-bottom: 8px; }
+    html[data-layout="rightdock"] #c-sensors .hw-part + .hw-part,
+    html[data-layout="leftdock"] #c-sensors .hw-part + .hw-part { margin-top: 7px; }
+    html[data-layout="rightdock"] #c-sensors .tile,
+    html[data-layout="leftdock"] #c-sensors .tile { padding: 6px 8px; }
+    html[data-layout="rightdock"] #c-sensors .tile b,
+    html[data-layout="leftdock"] #c-sensors .tile b { font-size: 17px; }
+    html[data-layout="rightdock"] #c-sensors .tiles.small b,
+    html[data-layout="leftdock"] #c-sensors .tiles.small b { font-size: 13.5px; }
+    html[data-layout="rightdock"] #c-sensors .fan,
+    html[data-layout="leftdock"] #c-sensors .fan { font-size: 10.5px; padding: 3px 9px; }
+    html[data-layout="rightdock"] #c-sensors .fans,
+    html[data-layout="leftdock"] #c-sensors .fans { gap: 5px; }
+    /* When Sensors is hidden/offline in dock mode, let Performance cleanly take both rows 3 & 4 */
+    html[data-layout="rightdock"] main:has(#c-sensors.off) #c-perf,
+    html[data-layout="rightdock"] main:has(#c-sensors.idle) #c-perf,
+    html[data-layout="leftdock"] main:has(#c-sensors.off) #c-perf,
+    html[data-layout="leftdock"] main:has(#c-sensors.idle) #c-perf { grid-row: 3 / 5; }
 
     /* Template 5: Cinema (open center canvas, clock top-left, compact bottom bar) */
     html[data-layout="cinema"] main {
