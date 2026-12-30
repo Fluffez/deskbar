@@ -198,8 +198,8 @@
     user-select: none;
   }
   #bg, #glow, #dim, #grid, #night { position: fixed; inset: 0; pointer-events: none; }
-  #bg { background-size: cover; background-position: center; }
-  #dim { background: #000; opacity: 0; transition: opacity .4s; }
+  #bg { background-size: cover; background-position: center; z-index: 0; }
+  #dim { background: #000; opacity: 0; transition: opacity .4s; z-index: 0; }
   #glow {
     opacity: var(--glow-show);
     background:
@@ -1830,14 +1830,20 @@ const VIDEO_EXT = /\.(mp4|webm|mov|m4v|ogv|ogg)$/i;
 let curVideoSrc = '';
 function toFileUrl(raw) {
   if (!raw) return '';
-  if (/^(https?|file|data):/i.test(raw)) return raw;
-  return 'file:///' + encodeURI(raw.replace(/\\/g, '/')).replace(/#/g, '%23').replace(/\?/g, '%3F');
+  let s = String(raw).trim().replace(/^["']|["']$/g, '');
+  if (!s) return '';
+  if (/^(https?|data|blob):/i.test(s)) return s;
+  if (/^file:\/\//i.test(s)) s = s.replace(/^file:\/\/*/i, '');
+  s = s.replace(/\\/g, '/');
+  // Avoid double-encoding if Wallpaper Engine already passed %20 etc.
+  try { s = decodeURIComponent(s); } catch {}
+  return 'file:///' + encodeURI(s).replace(/#/g, '%23').replace(/\?/g, '%3F').replace(/\(/g, '%28').replace(/\)/g, '%29').replace(/'/g, '%27');
 }
 function updateBackground() {
   const vid = $('bg-video');
   const bg = $('bg');
   const raw = S.bgImage ? S.bgImage.trim() : '';
-  if (raw && VIDEO_EXT.test(raw)) {
+  if (raw && VIDEO_EXT.test(raw.split('?')[0].split('#')[0])) {
     const src = toFileUrl(raw);
     bg.style.backgroundImage = '';
     if (curVideoSrc !== src) {
@@ -1846,7 +1852,8 @@ function updateBackground() {
       vid.load();
     }
     vid.classList.add('active');
-    vid.play().catch(() => {});
+    vid.onerror = () => { console.warn('Deskbar bg-video failed to load:', src); };
+    vid.play().catch(err => console.warn('Deskbar bg-video play blocked:', err));
     $('dim').style.opacity = css('--dim');
     return;
   }
@@ -1858,7 +1865,7 @@ function updateBackground() {
     curVideoSrc = '';
   }
   const src = raw ? toFileUrl(raw) : '';
-  bg.style.backgroundImage = src ? `url("${src}")` : '';
+  bg.style.backgroundImage = src ? `url("${src.replace(/"/g, '%22')}")` : '';
   $('dim').style.opacity = src ? css('--dim') : 0;
 }
 let cityTimer = null;
