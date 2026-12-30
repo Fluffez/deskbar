@@ -1,0 +1,875 @@
+{
+  "file": "index.html",
+  "title": "Deskbar",
+  "description": "Minimal matte dark charcoal clock, weather, Spotify seekbar, and live system telemetry.",
+  "type": "web",
+  "preview": "preview.jpg",
+  "contentrating": "Everyone",
+  "visibility": "public",
+  "tags": [
+    "Technology"
+  ],
+  "general": {
+    "supportsaudioprocessing": true,
+    "localization": {
+      "it-it": {
+        "ui_vsc_language": "<b>Lingua</b>",
+        "ui_vsc_language_auto": "Automatica",
+        "ui_vsc_language_it": "Italiano",
+        "ui_vsc_language_en": "English",
+        "ui_vsc_editmode": "<b>ModalitÃ  modifica</b> (sposta e ridimensiona i widget)",
+        "ui_vsc_snapgrid": "&nbsp;&nbsp;Griglia magnetica",
+        "ui_vsc_gridsize": "&nbsp;&nbsp;Passo griglia (px)",
+        "ui_vsc_theme": "<b>Tema</b>",
+        "ui_vsc_theme_dark": "Scuro",
+        "ui_vsc_theme_light": "Chiaro",
+        "ui_vsc_theme_neon": "Neon",
+        "ui_vsc_theme_glass": "Vetro",
+        "ui_vsc_theme_amoled": "AMOLED (nero puro)",
+        "ui_vsc_accentcolor": "Colore principale",
+        "ui_vsc_accentcolor2": "Colore secondario",
+        "ui_vsc_font": "Carattere",
+        "ui_vsc_font_segoe": "Segoe UI (moderno)",
+        "ui_vsc_font_bahn": "Bahnschrift (squadrato)",
+        "ui_vsc_font_cascadia": "Cascadia Code (tecnico)",
+        "ui_vsc_font_consolas": "Consolas (monospazio)",
+        "ui_vsc_font_georgia": "Georgia (elegante)",
+        "ui_vsc_uiscale": "Dimensione interfaccia (%)",
+        "ui_vsc_autofit": "&nbsp;&nbsp;Adatta automaticamente allo schermo",
+        "ui_vsc_cardopacity": "OpacitÃ  riquadri (%)",
+        "ui_vsc_backgroundimage": "Immagine / video di sfondo (MP4, WebM, GIF)",
+        "ui_vsc_backgrounddim": "&nbsp;&nbsp;Oscura sfondo (%)",
+        "ui_vsc_nightdim": "Attenua di notte",
+        "ui_vsc_nightfrom": "&nbsp;&nbsp;Dalle ore",
+        "ui_vsc_nightto": "&nbsp;&nbsp;Alle ore",
+        "ui_vsc_nightlevel": "&nbsp;&nbsp;IntensitÃ  (%)",
+        "ui_vsc_showgreeting": "<b>Saluto</b>",
+        "ui_vsc_showname": "&nbsp;&nbsp;Con il nome",
+        "ui_vsc_customname": "&nbsp;&nbsp;Nome (vuoto = account Windows)",
+        "ui_vsc_showclock": "<b>Orologio</b>",
+        "ui_vsc_clockstyle": "&nbsp;&nbsp;Stile",
+        "ui_vsc_clockstyle_digital": "Digitale",
+        "ui_vsc_clockstyle_analog": "Analogico",
+        "ui_vsc_clockstyle_both": "Entrambi",
+        "ui_vsc_use24h": "&nbsp;&nbsp;Formato 24 ore",
+        "ui_vsc_showseconds": "&nbsp;&nbsp;Mostra secondi",
+        "ui_vsc_analognumbers": "&nbsp;&nbsp;Numeri sul quadrante analogico",
+        "ui_vsc_showdate": "<b>Data</b>",
+        "ui_vsc_showyear": "&nbsp;&nbsp;Con l'anno",
+        "ui_vsc_showweek": "Numero settimana",
+        "ui_vsc_showdayofyear": "Giorno dell'anno",
+        "ui_vsc_showweather": "<b>Meteo</b>",
+        "ui_vsc_weathercity": "&nbsp;&nbsp;CittÃ ",
+        "ui_vsc_showforecast": "&nbsp;&nbsp;Previsioni prossimi giorni",
+        "ui_vsc_showsun": "&nbsp;&nbsp;Alba e tramonto",
+        "ui_vsc_showmusic": "<b>Musica</b> (Spotify e altri)",
+        "ui_vsc_musichideidle": "&nbsp;&nbsp;Nascondi quando non suona niente",
+        "ui_vsc_musiccolors": "&nbsp;&nbsp;Colori dalla copertina",
+        "ui_vsc_showcpu": "<b>Prestazioni</b>: CPU",
+        "ui_vsc_showram": "<b>Prestazioni</b>: RAM",
+        "ui_vsc_showgpu": "<b>Prestazioni</b>: GPU",
+        "ui_vsc_showsensors": "<b>Sensori</b> (LibreHardwareMonitor)",
+        "ui_vsc_showtemps": "&nbsp;&nbsp;Temperature",
+        "ui_vsc_showfreq": "&nbsp;&nbsp;Frequenze e consumi",
+        "ui_vsc_showvram": "&nbsp;&nbsp;Memoria video",
+        "ui_vsc_showcores": "&nbsp;&nbsp;Carico per core",
+        "ui_vsc_showfans": "&nbsp;&nbsp;Ventole",
+        "ui_vsc_fansactive": "&nbsp;&nbsp;&nbsp;&nbsp;Solo ventole che girano",
+        "ui_vsc_showdisks": "<b>Dischi</b>",
+        "ui_vsc_showdiskio": "&nbsp;&nbsp;VelocitÃ  lettura / scrittura",
+        "ui_vsc_showdisktemp": "&nbsp;&nbsp;Temperatura dischi",
+        "ui_vsc_shownetwork": "<b>Rete</b>",
+        "ui_vsc_showping": "&nbsp;&nbsp;Ping",
+        "ui_vsc_showtop": "<b>Programmi più pesanti</b>",
+        "ui_vsc_toptype": "&nbsp;&nbsp;Mostra",
+        "ui_vsc_toptype_both": "CPU e RAM",
+        "ui_vsc_toptype_cpu": "Solo CPU",
+        "ui_vsc_toptype_ram": "Solo RAM",
+        "ui_vsc_topcount": "&nbsp;&nbsp;Quanti programmi",
+        "ui_vsc_showsysinfo": "<b>Sistema</b>",
+        "ui_vsc_showhost": "&nbsp;&nbsp;Nome computer",
+        "ui_vsc_showos": "&nbsp;&nbsp;Sistema operativo",
+        "ui_vsc_showcpuname": "&nbsp;&nbsp;Processore",
+        "ui_vsc_showgpuname": "&nbsp;&nbsp;Scheda video",
+        "ui_vsc_showres": "&nbsp;&nbsp;Risoluzione",
+        "ui_vsc_showuptime": "&nbsp;&nbsp;Acceso da",
+        "ui_vsc_showaudio": "<b>Barre audio</b>",
+        "ui_vsc_showwarning": "Avviso helper non attivo",
+        "ui_vsc_language_tr": "Türkçe",
+        "ui_vsc_theme_editorial": "Editorial Charcoal",
+        "ui_vsc_font_geist": "Geist (editorial)",
+        "ui_vsc_filmgrain": "Film grain (3.5%)",
+        "ui_vsc_kineticintro": "Kinetic text intro",
+        "ui_sec_appearance": "━━ APPEARANCE ━━",
+        "ui_sec_bg": "━━ BACKGROUND ━━",
+        "ui_sec_clock": "━━ CLOCK & DATE ━━",
+        "ui_sec_media": "━━ WEATHER & MEDIA ━━",
+        "ui_sec_perf": "━━ SYSTEM & SENSORS ━━",
+        "ui_sec_layout": "━━ LAYOUT & SYSTEM ━━",
+        "ui_vsc_layoutpreset": "Layout template",
+        "ui_vsc_layout_bento": "Bento (3-Column)",
+        "ui_vsc_layout_reversed": "Mirrored (Swapped)",
+        "ui_vsc_layout_rightdock": "Right Dock (Wide Desktop)",
+        "ui_vsc_layout_leftdock": "Left Dock (Wide Desktop)",
+        "ui_vsc_layout_cinema": "Cinema (Bottom Bar)",
+        "ui_vsc_audiogain": "Sensibilità EQ (%)",
+        "ui_vsc_audioheight": "Altezza barre EQ (%)",
+        "ui_vsc_showlivedot": "Punto accento orologio",
+        "ui_vsc_sensorshideidle": "Nascondi se LHM offline"
+      },
+      "en-us": {
+        "ui_vsc_language": "Language",
+        "ui_vsc_language_auto": "Automatic",
+        "ui_vsc_language_it": "Italiano",
+        "ui_vsc_language_en": "English",
+        "ui_vsc_editmode": "Edit mode (drag widgets)",
+        "ui_vsc_snapgrid": "Snap to grid",
+        "ui_vsc_gridsize": "Grid size (px)",
+        "ui_vsc_theme": "Theme",
+        "ui_vsc_theme_dark": "Dark",
+        "ui_vsc_theme_light": "Light",
+        "ui_vsc_theme_neon": "Neon",
+        "ui_vsc_theme_glass": "Glass",
+        "ui_vsc_theme_amoled": "AMOLED (pure black)",
+        "ui_vsc_accentcolor": "Accent color",
+        "ui_vsc_accentcolor2": "Secondary color",
+        "ui_vsc_font": "Font",
+        "ui_vsc_font_segoe": "Segoe UI (modern)",
+        "ui_vsc_font_bahn": "Bahnschrift (squared)",
+        "ui_vsc_font_cascadia": "Cascadia Code (technical)",
+        "ui_vsc_font_consolas": "Consolas (monospace)",
+        "ui_vsc_font_georgia": "Georgia (elegant)",
+        "ui_vsc_uiscale": "UI scale (%)",
+        "ui_vsc_autofit": "Auto-fit to screen",
+        "ui_vsc_cardopacity": "Card opacity (%)",
+        "ui_vsc_backgroundimage": "Background image / video (MP4, WebM, GIF)",
+        "ui_vsc_backgrounddim": "Dim background (%)",
+        "ui_vsc_nightdim": "Night dimming",
+        "ui_vsc_nightfrom": "Start hour",
+        "ui_vsc_nightto": "End hour",
+        "ui_vsc_nightlevel": "Dim strength (%)",
+        "ui_vsc_showgreeting": "Greeting",
+        "ui_vsc_showname": "Include name",
+        "ui_vsc_customname": "Custom name",
+        "ui_vsc_showclock": "Clock",
+        "ui_vsc_clockstyle": "Clock style",
+        "ui_vsc_clockstyle_digital": "Digital",
+        "ui_vsc_clockstyle_analog": "Analog",
+        "ui_vsc_clockstyle_both": "Both",
+        "ui_vsc_use24h": "24-hour format",
+        "ui_vsc_showseconds": "Show seconds",
+        "ui_vsc_analognumbers": "Analog dial numbers",
+        "ui_vsc_showdate": "Date",
+        "ui_vsc_showyear": "Show year",
+        "ui_vsc_showweek": "Week number",
+        "ui_vsc_showdayofyear": "Day of year",
+        "ui_vsc_showweather": "Weather",
+        "ui_vsc_weathercity": "City",
+        "ui_vsc_showforecast": "5-day forecast",
+        "ui_vsc_showsun": "Sunrise / sunset",
+        "ui_vsc_showmusic": "Now playing",
+        "ui_vsc_musichideidle": "Hide when idle",
+        "ui_vsc_musiccolors": "Match album art colors",
+        "ui_vsc_showcpu": "CPU gauge",
+        "ui_vsc_showram": "RAM gauge",
+        "ui_vsc_showgpu": "GPU gauge",
+        "ui_vsc_showsensors": "Sensors (LHM)",
+        "ui_vsc_showtemps": "Temperatures",
+        "ui_vsc_showfreq": "Clocks & power",
+        "ui_vsc_showvram": "Video memory (VRAM)",
+        "ui_vsc_showcores": "Per-core bars",
+        "ui_vsc_showfans": "Fans",
+        "ui_vsc_fansactive": "Only active fans",
+        "ui_vsc_showdisks": "Drives",
+        "ui_vsc_showdiskio": "Read / write speed",
+        "ui_vsc_showdisktemp": "Drive temperature",
+        "ui_vsc_shownetwork": "Network",
+        "ui_vsc_showping": "Ping latency",
+        "ui_vsc_showtop": "Top processes",
+        "ui_vsc_toptype": "Process list",
+        "ui_vsc_toptype_both": "CPU and RAM",
+        "ui_vsc_toptype_cpu": "CPU only",
+        "ui_vsc_toptype_ram": "RAM only",
+        "ui_vsc_topcount": "Row count",
+        "ui_vsc_showsysinfo": "System info",
+        "ui_vsc_showhost": "Computer name",
+        "ui_vsc_showos": "Operating system",
+        "ui_vsc_showcpuname": "Processor",
+        "ui_vsc_showgpuname": "Graphics card",
+        "ui_vsc_showres": "Resolution",
+        "ui_vsc_showuptime": "Uptime",
+        "ui_vsc_showaudio": "Audio visualizer bars",
+        "ui_vsc_showwarning": "Helper offline notice",
+        "ui_vsc_language_tr": "Türkçe",
+        "ui_vsc_theme_editorial": "Editorial Charcoal",
+        "ui_vsc_font_geist": "Geist (editorial)",
+        "ui_vsc_filmgrain": "Film grain (3.5%)",
+        "ui_vsc_kineticintro": "Kinetic text intro",
+        "ui_sec_appearance": "━━ APPEARANCE ━━",
+        "ui_sec_bg": "━━ BACKGROUND ━━",
+        "ui_sec_clock": "━━ CLOCK & DATE ━━",
+        "ui_sec_media": "━━ WEATHER & MEDIA ━━",
+        "ui_sec_perf": "━━ SYSTEM & SENSORS ━━",
+        "ui_sec_layout": "━━ LAYOUT & SYSTEM ━━",
+        "ui_vsc_layoutpreset": "Layout template",
+        "ui_vsc_layout_bento": "Bento (3-Column)",
+        "ui_vsc_layout_reversed": "Mirrored (Swapped)",
+        "ui_vsc_layout_rightdock": "Right Dock (Wide Desktop)",
+        "ui_vsc_layout_leftdock": "Left Dock (Wide Desktop)",
+        "ui_vsc_layout_cinema": "Cinema (Bottom Bar)",
+        "ui_vsc_audiogain": "EQ sensitivity (%)",
+        "ui_vsc_audioheight": "EQ bar height (%)",
+        "ui_vsc_showlivedot": "Clock accent dot",
+        "ui_vsc_sensorshideidle": "Hide when LHM offline"
+      }
+    },
+    "properties": {
+      "ui_sec_appearance": {
+        "order": 0,
+        "text": "ui_sec_appearance",
+        "type": "text",
+        "value": ""
+      },
+      "language": {
+        "order": 1,
+        "text": "ui_vsc_language",
+        "type": "combo",
+        "value": "en",
+        "options": [
+          {
+            "label": "ui_vsc_language_auto",
+            "value": "auto"
+          },
+          {
+            "label": "ui_vsc_language_it",
+            "value": "it"
+          },
+          {
+            "label": "ui_vsc_language_en",
+            "value": "en"
+          },
+          {
+            "label": "ui_vsc_language_tr",
+            "value": "tr"
+          }
+        ]
+      },
+      "theme": {
+        "order": 2,
+        "text": "ui_vsc_theme",
+        "type": "combo",
+        "value": "editorial",
+        "options": [
+          {
+            "label": "ui_vsc_theme_editorial",
+            "value": "editorial"
+          },
+          {
+            "label": "ui_vsc_theme_dark",
+            "value": "dark"
+          },
+          {
+            "label": "ui_vsc_theme_light",
+            "value": "light"
+          },
+          {
+            "label": "ui_vsc_theme_neon",
+            "value": "neon"
+          },
+          {
+            "label": "ui_vsc_theme_glass",
+            "value": "glass"
+          },
+          {
+            "label": "ui_vsc_theme_amoled",
+            "value": "amoled"
+          }
+        ]
+      },
+      "accentcolor": {
+        "order": 3,
+        "text": "ui_vsc_accentcolor",
+        "type": "color",
+        "value": "0.604 0.42 1"
+      },
+      "accentcolor2": {
+        "order": 4,
+        "text": "ui_vsc_accentcolor2",
+        "type": "color",
+        "value": "0.769 0.769 0.769"
+      },
+      "font": {
+        "order": 5,
+        "text": "ui_vsc_font",
+        "type": "combo",
+        "value": "geist",
+        "options": [
+          {
+            "label": "ui_vsc_font_geist",
+            "value": "geist"
+          },
+          {
+            "label": "ui_vsc_font_segoe",
+            "value": "segoe"
+          },
+          {
+            "label": "ui_vsc_font_bahn",
+            "value": "bahn"
+          },
+          {
+            "label": "ui_vsc_font_cascadia",
+            "value": "cascadia"
+          },
+          {
+            "label": "ui_vsc_font_consolas",
+            "value": "consolas"
+          },
+          {
+            "label": "ui_vsc_font_georgia",
+            "value": "georgia"
+          }
+        ]
+      },
+      "cardopacity": {
+        "order": 6,
+        "text": "ui_vsc_cardopacity",
+        "type": "slider",
+        "value": 100,
+        "min": 0,
+        "max": 300,
+        "step": 10
+      },
+      "uiscale": {
+        "order": 7,
+        "text": "ui_vsc_uiscale",
+        "type": "slider",
+        "value": 100,
+        "min": 50,
+        "max": 150,
+        "step": 5
+      },
+      "autofit": {
+        "order": 8,
+        "text": "ui_vsc_autofit",
+        "type": "bool",
+        "value": true
+      },
+      "filmgrain": {
+        "order": 9,
+        "text": "ui_vsc_filmgrain",
+        "type": "bool",
+        "value": true
+      },
+      "kineticintro": {
+        "order": 10,
+        "text": "ui_vsc_kineticintro",
+        "type": "bool",
+        "value": true
+      },
+      "ui_sec_bg": {
+        "order": 11,
+        "text": "ui_sec_bg",
+        "type": "text",
+        "value": ""
+      },
+      "backgroundimage": {
+        "order": 12,
+        "text": "ui_vsc_backgroundimage",
+        "type": "file",
+        "value": ""
+      },
+      "backgrounddim": {
+        "order": 13,
+        "text": "ui_vsc_backgrounddim",
+        "type": "slider",
+        "value": 15,
+        "min": 0,
+        "max": 100,
+        "step": 5
+      },
+      "nightdim": {
+        "order": 14,
+        "text": "ui_vsc_nightdim",
+        "type": "bool",
+        "value": false
+      },
+      "nightfrom": {
+        "order": 15,
+        "text": "ui_vsc_nightfrom",
+        "type": "slider",
+        "value": 23,
+        "min": 0,
+        "max": 23,
+        "step": 1,
+        "condition": "nightdim.value == true"
+      },
+      "nightto": {
+        "order": 16,
+        "text": "ui_vsc_nightto",
+        "type": "slider",
+        "value": 7,
+        "min": 0,
+        "max": 23,
+        "step": 1,
+        "condition": "nightdim.value == true"
+      },
+      "nightlevel": {
+        "order": 17,
+        "text": "ui_vsc_nightlevel",
+        "type": "slider",
+        "value": 50,
+        "min": 10,
+        "max": 90,
+        "step": 5,
+        "condition": "nightdim.value == true"
+      },
+      "ui_sec_clock": {
+        "order": 18,
+        "text": "ui_sec_clock",
+        "type": "text",
+        "value": ""
+      },
+      "showclock": {
+        "order": 19,
+        "text": "ui_vsc_showclock",
+        "type": "bool",
+        "value": true
+      },
+      "clockstyle": {
+        "order": 20,
+        "text": "ui_vsc_clockstyle",
+        "type": "combo",
+        "value": "digital",
+        "options": [
+          {
+            "label": "ui_vsc_clockstyle_digital",
+            "value": "digital"
+          },
+          {
+            "label": "ui_vsc_clockstyle_analog",
+            "value": "analog"
+          },
+          {
+            "label": "ui_vsc_clockstyle_both",
+            "value": "both"
+          }
+        ],
+        "condition": "showclock.value == true"
+      },
+      "use24h": {
+        "order": 21,
+        "text": "ui_vsc_use24h",
+        "type": "bool",
+        "value": true,
+        "condition": "showclock.value == true"
+      },
+      "showseconds": {
+        "order": 22,
+        "text": "ui_vsc_showseconds",
+        "type": "bool",
+        "value": true,
+        "condition": "showclock.value == true"
+      },
+      "showlivedot": {
+        "order": 23,
+        "text": "ui_vsc_showlivedot",
+        "type": "bool",
+        "value": false,
+        "condition": "showclock.value == true"
+      },
+      "analognumbers": {
+        "order": 24,
+        "text": "ui_vsc_analognumbers",
+        "type": "bool",
+        "value": true,
+        "condition": "showclock.value == true && clockstyle.value != 'digital'"
+      },
+      "showdate": {
+        "order": 25,
+        "text": "ui_vsc_showdate",
+        "type": "bool",
+        "value": true
+      },
+      "showyear": {
+        "order": 26,
+        "text": "ui_vsc_showyear",
+        "type": "bool",
+        "value": true,
+        "condition": "showdate.value == true"
+      },
+      "showweek": {
+        "order": 27,
+        "text": "ui_vsc_showweek",
+        "type": "bool",
+        "value": true,
+        "condition": "showdate.value == true"
+      },
+      "showdayofyear": {
+        "order": 28,
+        "text": "ui_vsc_showdayofyear",
+        "type": "bool",
+        "value": true,
+        "condition": "showdate.value == true"
+      },
+      "showgreeting": {
+        "order": 29,
+        "text": "ui_vsc_showgreeting",
+        "type": "bool",
+        "value": false
+      },
+      "showname": {
+        "order": 30,
+        "text": "ui_vsc_showname",
+        "type": "bool",
+        "value": false,
+        "condition": "showgreeting.value == true"
+      },
+      "customname": {
+        "order": 31,
+        "text": "ui_vsc_customname",
+        "type": "textinput",
+        "value": "",
+        "condition": "showgreeting.value == true && showname.value == true"
+      },
+      "ui_sec_media": {
+        "order": 32,
+        "text": "ui_sec_media",
+        "type": "text",
+        "value": ""
+      },
+      "showweather": {
+        "order": 33,
+        "text": "ui_vsc_showweather",
+        "type": "bool",
+        "value": true
+      },
+      "weathercity": {
+        "order": 34,
+        "text": "ui_vsc_weathercity",
+        "type": "textinput",
+        "value": "",
+        "condition": "showweather.value == true"
+      },
+      "showforecast": {
+        "order": 35,
+        "text": "ui_vsc_showforecast",
+        "type": "bool",
+        "value": true,
+        "condition": "showweather.value == true"
+      },
+      "showsun": {
+        "order": 36,
+        "text": "ui_vsc_showsun",
+        "type": "bool",
+        "value": true,
+        "condition": "showweather.value == true"
+      },
+      "showmusic": {
+        "order": 37,
+        "text": "ui_vsc_showmusic",
+        "type": "bool",
+        "value": true
+      },
+      "musichideidle": {
+        "order": 38,
+        "text": "ui_vsc_musichideidle",
+        "type": "bool",
+        "value": false,
+        "condition": "showmusic.value == true"
+      },
+      "musiccolors": {
+        "order": 39,
+        "text": "ui_vsc_musiccolors",
+        "type": "bool",
+        "value": false,
+        "condition": "showmusic.value == true"
+      },
+      "showaudio": {
+        "order": 40,
+        "text": "ui_vsc_showaudio",
+        "type": "bool",
+        "value": true
+      },
+      "audiogain": {
+        "order": 41,
+        "text": "ui_vsc_audiogain",
+        "type": "slider",
+        "value": 180,
+        "min": 50,
+        "max": 400,
+        "step": 10,
+        "condition": "showaudio.value == true"
+      },
+      "audioheight": {
+        "order": 42,
+        "text": "ui_vsc_audioheight",
+        "type": "slider",
+        "value": 16,
+        "min": 6,
+        "max": 35,
+        "step": 1,
+        "condition": "showaudio.value == true"
+      },
+      "ui_sec_perf": {
+        "order": 43,
+        "text": "ui_sec_perf",
+        "type": "text",
+        "value": ""
+      },
+      "showcpu": {
+        "order": 44,
+        "text": "ui_vsc_showcpu",
+        "type": "bool",
+        "value": true
+      },
+      "showram": {
+        "order": 45,
+        "text": "ui_vsc_showram",
+        "type": "bool",
+        "value": true
+      },
+      "showgpu": {
+        "order": 46,
+        "text": "ui_vsc_showgpu",
+        "type": "bool",
+        "value": true
+      },
+      "showsensors": {
+        "order": 47,
+        "text": "ui_vsc_showsensors",
+        "type": "bool",
+        "value": true
+      },
+      "sensorshideidle": {
+        "order": 48,
+        "text": "ui_vsc_sensorshideidle",
+        "type": "bool",
+        "value": true,
+        "condition": "showsensors.value == true"
+      },
+      "showtemps": {
+        "order": 49,
+        "text": "ui_vsc_showtemps",
+        "type": "bool",
+        "value": true,
+        "condition": "showsensors.value == true"
+      },
+      "showfreq": {
+        "order": 50,
+        "text": "ui_vsc_showfreq",
+        "type": "bool",
+        "value": true,
+        "condition": "showsensors.value == true"
+      },
+      "showvram": {
+        "order": 51,
+        "text": "ui_vsc_showvram",
+        "type": "bool",
+        "value": true,
+        "condition": "showsensors.value == true"
+      },
+      "showcores": {
+        "order": 52,
+        "text": "ui_vsc_showcores",
+        "type": "bool",
+        "value": true,
+        "condition": "showsensors.value == true"
+      },
+      "showfans": {
+        "order": 53,
+        "text": "ui_vsc_showfans",
+        "type": "bool",
+        "value": true,
+        "condition": "showsensors.value == true"
+      },
+      "fansactive": {
+        "order": 54,
+        "text": "ui_vsc_fansactive",
+        "type": "bool",
+        "value": true,
+        "condition": "showsensors.value == true && showfans.value == true"
+      },
+      "showdisks": {
+        "order": 55,
+        "text": "ui_vsc_showdisks",
+        "type": "bool",
+        "value": true
+      },
+      "showdiskio": {
+        "order": 56,
+        "text": "ui_vsc_showdiskio",
+        "type": "bool",
+        "value": true,
+        "condition": "showdisks.value == true"
+      },
+      "showdisktemp": {
+        "order": 57,
+        "text": "ui_vsc_showdisktemp",
+        "type": "bool",
+        "value": true,
+        "condition": "showdisks.value == true"
+      },
+      "shownetwork": {
+        "order": 58,
+        "text": "ui_vsc_shownetwork",
+        "type": "bool",
+        "value": true
+      },
+      "showping": {
+        "order": 59,
+        "text": "ui_vsc_showping",
+        "type": "bool",
+        "value": true,
+        "condition": "shownetwork.value == true"
+      },
+      "showtop": {
+        "order": 60,
+        "text": "ui_vsc_showtop",
+        "type": "bool",
+        "value": true
+      },
+      "toptype": {
+        "order": 61,
+        "text": "ui_vsc_toptype",
+        "type": "combo",
+        "value": "both",
+        "options": [
+          {
+            "label": "ui_vsc_toptype_both",
+            "value": "both"
+          },
+          {
+            "label": "ui_vsc_toptype_cpu",
+            "value": "cpu"
+          },
+          {
+            "label": "ui_vsc_toptype_ram",
+            "value": "ram"
+          }
+        ],
+        "condition": "showtop.value == true"
+      },
+      "topcount": {
+        "order": 62,
+        "text": "ui_vsc_topcount",
+        "type": "slider",
+        "value": 5,
+        "min": 3,
+        "max": 8,
+        "step": 1,
+        "condition": "showtop.value == true"
+      },
+      "showsysinfo": {
+        "order": 63,
+        "text": "ui_vsc_showsysinfo",
+        "type": "bool",
+        "value": true
+      },
+      "showhost": {
+        "order": 64,
+        "text": "ui_vsc_showhost",
+        "type": "bool",
+        "value": true,
+        "condition": "showsysinfo.value == true"
+      },
+      "showos": {
+        "order": 65,
+        "text": "ui_vsc_showos",
+        "type": "bool",
+        "value": true,
+        "condition": "showsysinfo.value == true"
+      },
+      "showcpuname": {
+        "order": 66,
+        "text": "ui_vsc_showcpuname",
+        "type": "bool",
+        "value": true,
+        "condition": "showsysinfo.value == true"
+      },
+      "showgpuname": {
+        "order": 67,
+        "text": "ui_vsc_showgpuname",
+        "type": "bool",
+        "value": true,
+        "condition": "showsysinfo.value == true"
+      },
+      "showres": {
+        "order": 68,
+        "text": "ui_vsc_showres",
+        "type": "bool",
+        "value": true,
+        "condition": "showsysinfo.value == true"
+      },
+      "showuptime": {
+        "order": 69,
+        "text": "ui_vsc_showuptime",
+        "type": "bool",
+        "value": true,
+        "condition": "showsysinfo.value == true"
+      },
+      "ui_sec_layout": {
+        "order": 70,
+        "text": "ui_sec_layout",
+        "type": "text",
+        "value": ""
+      },
+      "layoutpreset": {
+        "order": 71,
+        "text": "ui_vsc_layoutpreset",
+        "type": "combo",
+        "value": "bento",
+        "options": [
+          {
+            "label": "ui_vsc_layout_bento",
+            "value": "bento"
+          },
+          {
+            "label": "ui_vsc_layout_reversed",
+            "value": "reversed"
+          },
+          {
+            "label": "ui_vsc_layout_rightdock",
+            "value": "rightdock"
+          },
+          {
+            "label": "ui_vsc_layout_leftdock",
+            "value": "leftdock"
+          },
+          {
+            "label": "ui_vsc_layout_cinema",
+            "value": "cinema"
+          }
+        ]
+      },
+      "editmode": {
+        "order": 72,
+        "text": "ui_vsc_editmode",
+        "type": "bool",
+        "value": false
+      },
+      "snapgrid": {
+        "order": 73,
+        "text": "ui_vsc_snapgrid",
+        "type": "bool",
+        "value": true,
+        "condition": "editmode.value == true"
+      },
+      "gridsize": {
+        "order": 74,
+        "text": "ui_vsc_gridsize",
+        "type": "slider",
+        "value": 20,
+        "min": 8,
+        "max": 80,
+        "step": 2,
+        "condition": "editmode.value == true && snapgrid.value == true"
+      },
+      "showwarning": {
+        "order": 75,
+        "text": "ui_vsc_showwarning",
+        "type": "bool",
+        "value": true
+      }
+    }
+  }
+}
