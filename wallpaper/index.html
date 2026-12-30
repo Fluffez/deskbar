@@ -1081,7 +1081,7 @@ const S = {
   clock: true, clockStyle: 'digital', analogNumbers: true,
   sensors: true, sensorsHideIdle: true, fansActive: true, diskIO: true, diskTemp: true,
   topType: 'both', topCount: 5,
-  weatherCity: '', musicHideIdle: false, musicColors: false, bgImage: '', sky: false,
+  weatherCity: '', musicHideIdle: false, musicColors: false, bgImage: '', useWinBg: true, sky: false,
   filmGrain: true, kineticIntro: true,
   night: false, nightFrom: 23, nightTo: 7, nightLevel: 50,
   accent: '0.604 0.42 1', accent2: '0.769 0.769 0.769'
@@ -1931,9 +1931,32 @@ function updateBackground() {
     vid.classList.remove('active');
     curVideoSrc = '';
   }
-  const src = raw ? toFileUrl(raw) : '';
-  bg.style.backgroundImage = src ? `url("${src.replace(/"/g, '%22')}")` : '';
-  $('dim').style.opacity = src ? css('--dim') : 0;
+  if (raw) {
+    const src = toFileUrl(raw);
+    bg.style.backgroundImage = src ? `url("${src.replace(/"/g, '%22')}")` : '';
+    $('dim').style.opacity = src ? css('--dim') : 0;
+    return;
+  }
+  if (S.useWinBg && !DEMO) {
+    const winBgUrl = 'http://127.0.0.1:47811/winbg';
+    const probe = new Image();
+    probe.onload = () => {
+      if (!S.bgImage && S.useWinBg) {
+        bg.style.backgroundImage = `url("${winBgUrl}")`;
+        $('dim').style.opacity = css('--dim');
+      }
+    };
+    probe.onerror = () => {
+      if (!S.bgImage) {
+        bg.style.backgroundImage = '';
+        $('dim').style.opacity = 0;
+      }
+    };
+    probe.src = winBgUrl;
+    return;
+  }
+  bg.style.backgroundImage = '';
+  $('dim').style.opacity = 0;
 }
 let cityTimer = null;
 window.wallpaperPropertyListener = {
@@ -1973,9 +1996,10 @@ window.wallpaperPropertyListener = {
     if (p.uiscale) root.setProperty('--scale', p.uiscale.value / 100);
     if (p.cardopacity) root.setProperty('--card-op', p.cardopacity.value / 100);
     if (p.backgroundimage) S.bgImage = p.backgroundimage.value || '';
+    if (p.usewinbg) S.useWinBg = p.usewinbg.value;
     if (p.showsky) S.sky = p.showsky.value;
     if (p.backgrounddim) root.setProperty('--dim', p.backgrounddim.value / 100);
-    if (p.backgroundimage || p.backgrounddim || p.showsky) updateBackground();
+    if (p.backgroundimage || p.usewinbg || p.backgrounddim || p.showsky) updateBackground();
     if (p.weathercity) {
       // il campo di testo invia un evento per ogni tasto: aspetta che l'utente finisca di scrivere
       S.weatherCity = (p.weathercity.value || '').trim();
