@@ -810,6 +810,16 @@
   }
   #bg-video.active { display: block; }
 
+
+  #offline a, .hw-msg a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  #offline a:hover, .hw-msg a:hover { color: #ffffff; }
+
 </style>
 </head>
 <body>
@@ -959,9 +969,9 @@ const I18N = {
     week: 'Hafta', day: 'Gün', days_short: 'g',
     w_greet: 'Selamlama', w_analog: 'Analog saat', w_clock: 'Saat', w_date: 'Tarih',
     w_datesub: 'Hafta / gün', w_offline: 'Uyarı', w_music: 'Müzik', w_top: 'Süreçler',
-    offline: 'Sistem verisi yok: <b>helper</b> servisini kur (127.0.0.1:47811)',
+    offline: 'Canl\u0131 sistem verisi ve Spotify tu\u015flar\u0131 i\u00e7in gereksinimleri indir: <a href="https://github.com/Fluffez/deskbar/releases/latest" target="_blank">github.com/Fluffez/deskbar</a> (<b>SETUP.cmd</b>)',
     weather: 'Hava durumu', loading: 'Yükleniyor…', now_playing: 'Çalıyor', performance: 'Performans',
-    sensors: 'Sensörler', hw_missing: 'Sıcaklık, fan ve saat hızı için <b>LibreHardwareMonitor</b> başlat.',
+    sensors: 'Sensörler', hw_missing: 'S\u0131cakl\u0131k ve fan verisi i\u00e7in gereksinimleri indir: <a href="https://github.com/Fluffez/deskbar/releases/latest" target="_blank">github.com/Fluffez/deskbar</a> (<b>SETUP.cmd</b>)',
     vram: 'Video belleği', disks: 'Diskler', network: 'Ağ', top: 'En yoğun süreçler', system: 'Sistem',
     computer: 'Bilgisayar', os: 'İşletim sistemi', cpu_name: 'İşlemci', gpu_name: 'Ekran kartı',
     resolution: 'Çözünürlük', uptime: 'Çalışma süresi',
@@ -982,9 +992,9 @@ const I18N = {
     week: 'Settimana', day: 'Giorno', days_short: 'g',
     w_greet: 'Saluto', w_analog: 'Orologio analogico', w_clock: 'Orologio', w_date: 'Data',
     w_datesub: 'Settimana / giorno', w_offline: 'Avviso', w_music: 'Musica', w_top: 'Programmi',
-    offline: 'Dati di sistema non disponibili: installa l\'<b>helper</b> (link nella descrizione dello sfondo)',
+    offline: 'Per attivare statistiche PC e controlli Spotify scarica Deskbar: <a href="https://github.com/Fluffez/deskbar/releases/latest" target="_blank">github.com/Fluffez/deskbar</a> (<b>SETUP.cmd</b>)',
     weather: 'Meteo', loading: 'Caricamento…', now_playing: 'In riproduzione', performance: 'Prestazioni',
-    sensors: 'Sensori', hw_missing: 'Avvia <b>LibreHardwareMonitor</b> per vedere temperature, ventole e frequenze.',
+    sensors: 'Sensori', hw_missing: 'Per temperature, ventole e frequenze scarica Deskbar: <a href="https://github.com/Fluffez/deskbar/releases/latest" target="_blank">github.com/Fluffez/deskbar</a> (<b>SETUP.cmd</b>)',
     vram: 'Memoria video', disks: 'Dischi', network: 'Rete', top: 'Programmi più pesanti', system: 'Sistema',
     computer: 'Computer', os: 'Sistema', cpu_name: 'Processore', gpu_name: 'Scheda video',
     resolution: 'Risoluzione', uptime: 'Acceso da',
@@ -1005,9 +1015,9 @@ const I18N = {
     week: 'Week', day: 'Day', days_short: 'd',
     w_greet: 'Greeting', w_analog: 'Analog clock', w_clock: 'Clock', w_date: 'Date',
     w_datesub: 'Week / day', w_offline: 'Notice', w_music: 'Music', w_top: 'Processes',
-    offline: 'System data unavailable: install the <b>helper</b> (link in the wallpaper description)',
+    offline: 'To unlock live PC stats &amp; Spotify controls, download Deskbar: <a href="https://github.com/Fluffez/deskbar/releases/latest" target="_blank">github.com/Fluffez/deskbar</a> (run <b>SETUP.cmd</b>)',
     weather: 'Weather', loading: 'Loading…', now_playing: 'Now playing', performance: 'Performance',
-    sensors: 'Sensors', hw_missing: 'Start <b>LibreHardwareMonitor</b> to see temperatures, fans and clocks.',
+    sensors: 'Sensors', hw_missing: 'To unlock temps, fans &amp; clocks, download Deskbar: <a href="https://github.com/Fluffez/deskbar/releases/latest" target="_blank">github.com/Fluffez/deskbar</a> (run <b>SETUP.cmd</b>)',
     vram: 'Video memory', disks: 'Drives', network: 'Network', top: 'Top processes', system: 'System',
     computer: 'Computer', os: 'System', cpu_name: 'Processor', gpu_name: 'Graphics card',
     resolution: 'Resolution', uptime: 'Uptime',
@@ -1031,7 +1041,7 @@ function applyI18n() {
   document.querySelectorAll('[data-i18n-label]').forEach(el => { el.dataset.label = t(el.dataset.i18nLabel); });
 }
 const S = {
-  h24: true, secs: true, audio: true, audioGain: 1.8, audioHeight: 16, sys: true, year: true, week: true, doy: true,
+  h24: true, secs: true, dateFormat: 'dmy', audio: true, audioGain: 1.8, audioHeight: 16, sys: true, year: true, week: true, doy: true,
   edit: false, snap: true, grid: 20, autoFit: true,
   showName: false, customName: '', winName: '',
   clock: true, clockStyle: 'digital', analogNumbers: true,
@@ -1077,8 +1087,13 @@ function tickGreeting() {
   $('greet').textContent = name ? `${greeting}, ${name}` : greeting;
 }
 function tickDate(d) {
-  $('date').textContent = cap(d.toLocaleDateString(t('locale'), { weekday: 'long', day: 'numeric', month: 'long' }))
-    + (S.year ? ' ' + d.getFullYear() : '');
+  const dd = pad(d.getDate()), mm = pad(d.getMonth() + 1), yy = d.getFullYear();
+  let dateStr = '';
+  if (S.dateFormat === 'dmy') dateStr = S.year ? `${dd} / ${mm} / ${yy}` : `${dd} / ${mm}`;
+  else if (S.dateFormat === 'mdy') dateStr = S.year ? `${mm} / ${dd} / ${yy}` : `${mm} / ${dd}`;
+  else if (S.dateFormat === 'ymd') dateStr = S.year ? `${yy} / ${mm} / ${dd}` : `${mm} / ${dd}`;
+  else dateStr = cap(d.toLocaleDateString(t('locale'), { weekday: 'long', day: 'numeric', month: 'long' })) + (S.year ? ' ' + yy : '');
+  setTxt($('date'), dateStr);
   const doy = Math.floor((d - new Date(d.getFullYear(), 0, 1)) / 864e5) + 1;
   const sub = [];
   if (S.week) sub.push(`${t('week')} ${weekNumber(d)}`);
@@ -1851,7 +1866,7 @@ window.wallpaperPropertyListener = {
   applyUserProperties(p) {
     for (const k in VISIBILITY) if (p[k]) $(VISIBILITY[k]).classList.toggle('off', !p[k].value);
     const set = (key, prop, fn = v => v) => { if (p[key]) S[prop] = fn(p[key].value); };
-    set('use24h', 'h24'); set('showseconds', 'secs'); set('showaudio', 'audio');
+    set('use24h', 'h24'); set('showseconds', 'secs'); set('dateformat', 'dateFormat'); set('showaudio', 'audio');
     if (p.audiogain) S.audioGain = Math.max(0.2, Number(p.audiogain.value) / 100);
     if (p.audioheight) { S.audioHeight = Number(p.audioheight.value); root.setProperty('--audio-h', S.audioHeight + 'vh'); }
     set('showsysinfo', 'sys'); set('showyear', 'year'); set('showweek', 'week'); set('showdayofyear', 'doy');
