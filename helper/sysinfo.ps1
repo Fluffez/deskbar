@@ -151,6 +151,32 @@ function Send-Response($client, [string]$body) {
             $head = "HTTP/1.1 200 OK`r`nContent-Type: application/json; charset=utf-8`r`nCache-Control: no-store`r`n$cors" +
                     "Content-Length: $($payload.Length)`r`nConnection: close`r`n`r`n"
             $bytes = [Text.Encoding]::ASCII.GetBytes($head) + $payload
+        } elseif ($req -match '^GET /winbg\b') {
+            $wpPath = $null
+            $tw = Join-Path $env:APPDATA 'Microsoft\Windows\Themes\TranscodedWallpaper'
+            if (Test-Path -LiteralPath $tw) {
+                $wpPath = $tw
+            } else {
+                try {
+                    $regWp = (Get-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name 'WallPaper' -ErrorAction SilentlyContinue).WallPaper
+                    if ($regWp -and (Test-Path -LiteralPath $regWp)) { $wpPath = $regWp }
+                } catch {}
+            }
+            if ($wpPath) {
+                $imgBytes = [System.IO.File]::ReadAllBytes($wpPath)
+                $ct = 'image/jpeg'
+                if ($imgBytes.Length -gt 8 -and $imgBytes[0] -eq 0x89 -and $imgBytes[1] -eq 0x50) { $ct = 'image/png' }
+                elseif ($imgBytes.Length -gt 12 -and $imgBytes[0] -eq 0x52 -and $imgBytes[1] -eq 0x49) { $ct = 'image/webp' }
+                elseif ($imgBytes.Length -gt 2 -and $imgBytes[0] -eq 0x42 -and $imgBytes[1] -eq 0x4D) { $ct = 'image/bmp' }
+                $head = "HTTP/1.1 200 OK`r`nContent-Type: $ct`r`nCache-Control: max-age=300`r`n$cors" +
+                        "Content-Length: $($imgBytes.Length)`r`nConnection: close`r`n`r`n"
+                $bytes = [Text.Encoding]::ASCII.GetBytes($head) + $imgBytes
+            } else {
+                $payload = $enc.GetBytes('{"ok":false}')
+                $head = "HTTP/1.1 404 Not Found`r`nContent-Type: application/json; charset=utf-8`r`nCache-Control: no-store`r`n$cors" +
+                        "Content-Length: $($payload.Length)`r`nConnection: close`r`n`r`n"
+                $bytes = [Text.Encoding]::ASCII.GetBytes($head) + $payload
+            }
         } elseif ($req -match '^GET /geo\b') {
             $payload = $enc.GetBytes((Get-WinGeo))
             $head = "HTTP/1.1 200 OK`r`nContent-Type: application/json; charset=utf-8`r`nCache-Control: no-store`r`n$cors" +
