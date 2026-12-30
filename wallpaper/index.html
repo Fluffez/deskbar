@@ -1,0 +1,2105 @@
+<!doctype html>
+<html lang="en" data-theme="editorial" data-layout="bento">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deskbar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<style>
+  :root {
+    --accent: #59d1ff;
+    --accent2: #b07cff;
+    --bg: #070a14;
+    --text: #eef3ff;
+    --muted: #8d98ba;
+    --card-rgb: 255, 255, 255;
+    --card-a: .045;
+    --card-op: 1;
+    --line: rgba(255, 255, 255, .09);
+    --track: rgba(255, 255, 255, .07);
+    --blur: 8px;
+    --glow-show: 1;
+    --scale: 1;
+    --dim: .55;
+    --grid: 20px;
+    --warm: #ffb35a;
+    --hot: #ff5a6a;
+    /* unità di base: in verticale segue la larghezza, in orizzontale l'altezza */
+    --fit: 1;
+    --u: calc(min(1vw, .5625vh) * var(--scale) * var(--fit));
+  }
+  /* ---------- Temi ---------- */
+  html[data-theme="light"] {
+    --bg: #e9edf5; --text: #141a2b; --muted: #5b6482;
+    --card-rgb: 255, 255, 255; --card-a: .62;
+    --line: rgba(20, 30, 60, .1); --track: rgba(20, 30, 60, .09);
+  }
+  html[data-theme="neon"] {
+    --bg: #04020b; --card-rgb: 18, 8, 40; --card-a: .55;
+    --line: var(--accent); --track: rgba(255, 255, 255, .08);
+  }
+  html[data-theme="neon"] .card { box-shadow: 0 0 calc(var(--u) * 2) var(--glow1, rgba(89, 209, 255, .3)), inset 0 0 calc(var(--u) * 2) rgba(255, 255, 255, .03); }
+  html[data-theme="neon"] .time { filter: drop-shadow(0 0 calc(var(--u) * 1.2) var(--accent)); }
+  html[data-theme="glass"] {
+    --card-a: .1; --blur: 30px; --line: rgba(255, 255, 255, .2);
+  }
+  html[data-theme="glass"] .card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15); }
+  html[data-theme="amoled"] {
+    --bg: #000; --card-a: 0; --line: rgba(255, 255, 255, .12); --glow-show: 0;
+  }
+  /* ---------- Editorial Dark Charcoal ---------- */
+  html[data-theme="editorial"] {
+    --bg: #1b1b1b;
+    --text: #ffffff;
+    --muted: #b0b0b5;
+    --accent: #9a6bff;
+    --accent2: #d4d4d8;
+    --card-rgb: 22, 22, 24;
+    --card-a: .91;
+    --line: rgba(255, 255, 255, .09);
+    --track: rgba(255, 255, 255, .09);
+    --blur: 8px;
+    --glow-show: 0;
+    --warm: #ffc21a;
+    --hot: #ff3d8b;
+  }
+  html[data-theme="editorial"] body {
+    font-family: var(--font-geist);
+    background-color: #1b1b1b;
+    color: #c4c4c8;
+  }
+  html[data-theme="editorial"] .time {
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: var(--text-bright, #ffffff);
+    font-weight: 500;
+    letter-spacing: -.03em;
+  }
+  html[data-theme="editorial"] .time small {
+    color: var(--text-sub, #7a7a7a);
+    font-family: var(--font-mono);
+    font-weight: 400;
+  }
+  .live-dot {
+    display: inline-block;
+    width: calc(var(--u) * 1.15);
+    height: calc(var(--u) * 1.15);
+    border-radius: 999px;
+    background: var(--accent);
+    margin-left: calc(var(--u) * 1.4);
+    vertical-align: middle;
+    box-shadow: 0 0 0 calc(var(--u) * .35) rgba(154, 107, 255, .18);
+  }
+  html:not([data-theme="editorial"]) .live-dot, .live-dot.off { display: none !important; }
+  html[data-theme="editorial"] .greet {
+    color: var(--text-prose, #8f8f8f);
+    font-weight: 400;
+    letter-spacing: -.01em;
+  }
+  html[data-theme="editorial"] .date {
+    color: var(--text-keyword, #c4c4c4);
+    font-weight: 400;
+  }
+  html[data-theme="editorial"] .date-sub {
+    color: var(--text-meta, #6a6a6a);
+    font-variant-numeric: tabular-nums;
+  }
+  html[data-theme="editorial"] .card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: linear-gradient(rgba(20, 20, 22, calc(var(--card-a) * var(--card-op))) 0%, rgba(14, 14, 16, calc(var(--card-a) * var(--card-op) * 0.96)) 100%);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: inset 0 1px rgba(255, 255, 255, .08), 0 12px 32px -12px rgba(0, 0, 0, .65);
+    contain: layout style paint;
+  }
+  html[data-theme="editorial"] .card h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #a1a1aa;
+    text-transform: none;
+    letter-spacing: .02em;
+    margin-bottom: 12px;
+  }
+  html[data-theme="editorial"] .card h2 .divider-ki {
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, .08);
+  }
+  html[data-theme="editorial"] .gauge .val,
+  html[data-theme="editorial"] .wx-temp,
+  html[data-theme="editorial"] .tile b,
+  html[data-theme="editorial"] .mu-title,
+  html[data-theme="editorial"] .info dd,
+  html[data-theme="editorial"] .disk-top b,
+  html[data-theme="editorial"] .top-line b {
+    color: #ffffff;
+  }
+  html[data-theme="editorial"] .glabel,
+  html[data-theme="editorial"] .vram-top b,
+  html[data-theme="editorial"] .wx-days b {
+    color: #e4e4e7;
+  }
+  html[data-theme="editorial"] .gsub,
+  html[data-theme="editorial"] .wx-desc,
+  html[data-theme="editorial"] .wx-sun,
+  html[data-theme="editorial"] .mu-album,
+  html[data-theme="editorial"] .tile span,
+  html[data-theme="editorial"] .disk-top span,
+  html[data-theme="editorial"] .top-line span,
+  html[data-theme="editorial"] .info dt {
+    color: #a1a1aa;
+  }
+  html[data-theme="editorial"] .mu-time,
+  html[data-theme="editorial"] .core-lbl,
+  html[data-theme="editorial"] .disk-io {
+    color: #8b8b93;
+  }
+  html[data-theme="editorial"] .meter i {
+    background: var(--accent);
+  }
+  html[data-theme="editorial"] .meter i.warn {
+    background: linear-gradient(90deg, var(--warm), var(--hot));
+  }
+  html[data-theme="editorial"] .core-bar i {
+    background: var(--accent);
+  }
+  html[data-theme="editorial"] .a-face {
+    fill: rgba(255, 255, 255, .02);
+    stroke: var(--ring-soft, rgba(255, 255, 255, .1));
+  }
+  html[data-theme="editorial"] .a-tick5,
+  html[data-theme="editorial"] .a-hour,
+  html[data-theme="editorial"] .a-min {
+    stroke: var(--text-bright, #ffffff);
+  }
+  html[data-theme="editorial"] #offline {
+    color: #e4e4e7;
+    background: rgba(22, 22, 24, .88);
+    border: 1px solid rgba(255, 255, 255, .14);
+  }
+
+
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  #bg, #glow, #dim, #grid, #night { position: fixed; inset: 0; pointer-events: none; }
+  #bg { background-size: cover; background-position: center; }
+  #dim { background: #000; opacity: 0; transition: opacity .4s; }
+  #glow {
+    opacity: var(--glow-show);
+    background:
+      radial-gradient(60% 40% at 15% 10%, var(--glow1, rgba(89, 209, 255, .22)), transparent 70%),
+      radial-gradient(60% 40% at 90% 85%, var(--glow2, rgba(176, 124, 255, .2)), transparent 70%);
+    animation: drift 30s ease-in-out infinite alternate;
+  }
+  @keyframes drift { to { transform: translate(2%, -2%) scale(1.06); } }
+  #grid {
+    display: none;
+    background-image:
+      linear-gradient(to right, rgba(127, 127, 127, .14) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(127, 127, 127, .14) 1px, transparent 1px);
+    background-size: var(--grid) var(--grid);
+  }
+  body.editing.snapping #grid { display: block; }
+  #night { background: #000; opacity: 0; transition: opacity 2s; z-index: 15; }
+
+  main {
+    position: relative;
+    z-index: 3;
+    /* la larghezza non segue l'adattamento automatico: i riquadri usano sempre tutto lo schermo */
+    width: calc(min(1vw, .5625vh) * var(--scale) * 92);
+    max-width: calc(100vw - 32px);
+    height: 100%;
+    margin: 0 auto;
+    display: flex; flex-direction: column; justify-content: center;
+    gap: calc(var(--u) * 2.6);
+  }
+
+  /* ---------- Orologio ---------- */
+  .clock { text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .greet { font-size: calc(var(--u) * 2.8); color: var(--muted); letter-spacing: .04em; }
+  .clockrow { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 5); margin-top: calc(var(--u) * 1); }
+  .time {
+    font-size: calc(var(--u) * 19); font-weight: 200; line-height: 1;
+    font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+    background: linear-gradient(120deg, var(--text) 30%, var(--accent));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .clockrow.both .time { font-size: calc(var(--u) * 14); }
+  .time small { font-size: .3em; margin-left: .15em; }
+  #w-analog { width: calc(var(--u) * 30); aspect-ratio: 1; }
+  .clockrow.both #w-analog { width: calc(var(--u) * 22); }
+  #w-analog svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .a-face { fill: rgba(var(--card-rgb), calc(var(--card-a) * var(--card-op))); stroke: var(--line); stroke-width: 2; }
+  .a-tick { stroke: var(--muted); stroke-width: 1.5; opacity: .6; }
+  .a-tick5 { stroke: var(--text); stroke-width: 3.5; stroke-linecap: round; }
+  .a-num { fill: var(--muted); font-size: 15px; text-anchor: middle; dominant-baseline: central; }
+  .a-hour { stroke: var(--text); stroke-width: 7; stroke-linecap: round; }
+  .a-min { stroke: var(--text); stroke-width: 4.5; stroke-linecap: round; }
+  .a-sec { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+  .a-dot { fill: var(--accent); }
+  .date { font-size: calc(var(--u) * 3.4); font-weight: 300; margin-top: calc(var(--u) * 1.6); }
+  .date-sub { font-size: calc(var(--u) * 2.1); color: var(--muted); margin-top: calc(var(--u) * .6); }
+
+  /* ---------- Card ---------- */
+  .card {
+    background: rgba(var(--card-rgb), calc(var(--card-a) * var(--card-op)));
+    border: 1px solid var(--line);
+    border-radius: calc(var(--u) * 2.6);
+    padding: calc(var(--u) * 2.8) calc(var(--u) * 3);
+    backdrop-filter: blur(var(--blur));
+    min-width: 0;
+  }
+  .card h2 {
+    font-size: calc(var(--u) * 1.7); font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .14em; margin-bottom: calc(var(--u) * 2);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: calc(var(--u) * 2.6); }
+  .off, .idle { display: none !important; }
+  .row { display: contents; }
+  .muted { color: var(--muted); }
+  .meter { height: calc(var(--u) * .9); border-radius: 99px; background: var(--track); overflow: hidden; }
+  .meter i { display: block; width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent2)); transform-origin: 0 50%; transform: scaleX(0); transition: transform .45s cubic-bezier(.22, 1, .36, 1); will-change: transform; }
+  .meter i.warn { background: linear-gradient(90deg, var(--warm), var(--hot)); }
+
+  /* Prestazioni */
+  .gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: calc(var(--u) * 2); text-align: center; }
+  .gauges > div { width: 100%; max-width: calc(var(--u) * 21); justify-self: center; }
+  .gauge { position: relative; width: 100%; aspect-ratio: 1; }
+  .gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .gauge .track { stroke: var(--track); }
+  .gauge .bar { stroke: url(#grad); stroke-linecap: round; transition: stroke-dashoffset .38s cubic-bezier(.22, 1, .36, 1); }
+  .gauge .val { position: absolute; inset: 0; display: grid; place-content: center; font-size: calc(var(--u) * 4.2); font-weight: 300; font-variant-numeric: tabular-nums; }
+  .gauge .val span { font-size: .45em; color: var(--muted); }
+  .glabel { font-size: calc(var(--u) * 2); font-weight: 600; margin-top: calc(var(--u) * .8); }
+  .gsub { font-size: calc(var(--u) * 1.6); color: var(--muted); margin-top: calc(var(--u) * .3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Meteo */
+  .wx-now { display: flex; align-items: center; gap: calc(var(--u) * 2); }
+  .wx-icon { font-size: calc(var(--u) * 7); line-height: 1; font-family: "Segoe UI Emoji", sans-serif; }
+  .wx-temp { font-size: calc(var(--u) * 5.6); font-weight: 300; line-height: 1; }
+  .wx-desc { font-size: calc(var(--u) * 1.9); color: var(--muted); margin-top: calc(var(--u) * .5); }
+  .wx-meta { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * .6) calc(var(--u) * 2); font-size: calc(var(--u) * 1.7); margin-top: calc(var(--u) * 1.8); }
+  .wx-meta span { color: var(--muted); }
+  .wx-sun { font-size: calc(var(--u) * 1.7); color: var(--muted); margin-top: calc(var(--u) * 1.2); }
+  .wx-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(var(--u) * .6); margin-top: calc(var(--u) * 1.8); text-align: center; font-size: calc(var(--u) * 1.6); }
+  .wx-days b { display: block; font-weight: 600; }
+  .wx-days i { display: block; font-style: normal; font-size: 1.7em; line-height: 1.4; font-family: "Segoe UI Emoji", sans-serif; }
+  .wx-days small { color: var(--muted); font-size: 1em; }
+  .wx-msg { font-size: calc(var(--u) * 1.8); color: var(--muted); }
+
+  /* Musica */
+  .mu { display: flex; gap: calc(var(--u) * 2); align-items: center; }
+  .mu-cover {
+    flex: none; width: calc(var(--u) * 13); aspect-ratio: 1; border-radius: calc(var(--u) * 1.4);
+    background: var(--track) center / cover no-repeat;
+    display: grid; place-content: center; font-size: calc(var(--u) * 5); color: var(--muted);
+    box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 3) rgba(0, 0, 0, .35);
+  }
+  .mu-cover.has-art { font-size: 0; }
+  .mu-info { min-width: 0; }
+  .mu-title { font-size: calc(var(--u) * 2.4); font-weight: 600; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mu-artist { font-size: calc(var(--u) * 1.9); color: var(--accent); margin-top: calc(var(--u) * .5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mu-album { font-size: calc(var(--u) * 1.6); color: var(--muted); margin-top: calc(var(--u) * .3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mu-bar { margin-top: calc(var(--u) * 2); }
+  .mu-bar i { transition: none; }
+  .mu-time { display: flex; justify-content: space-between; font-size: calc(var(--u) * 1.5); color: var(--muted); margin-top: calc(var(--u) * .7); font-variant-numeric: tabular-nums; }
+
+  /* Sensori */
+  .hw-msg { display: none; font-size: calc(var(--u) * 1.8); color: var(--muted); }
+  #c-sensors.nohw .hw-msg { display: block; }
+  #c-sensors.nohw .hw-part { display: none; }
+  .hw-part + .hw-part { margin-top: calc(var(--u) * 2.2); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: calc(var(--u) * 1.4); }
+  .tile { background: var(--track); border-radius: calc(var(--u) * 1.4); padding: calc(var(--u) * 1.3) calc(var(--u) * 1.5); min-width: 0; }
+  .tile b { display: block; font-size: calc(var(--u) * 3.6); font-weight: 300; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tile b small { font-size: .5em; color: var(--muted); margin-left: .1em; }
+  .tile span { display: block; font-size: calc(var(--u) * 1.5); color: var(--muted); margin-top: calc(var(--u) * .3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .meter { margin-top: calc(var(--u) * .9); height: calc(var(--u) * .6); }
+  .tiles.small b { font-size: calc(var(--u) * 2.6); }
+  .vram-top { display: flex; justify-content: space-between; font-size: calc(var(--u) * 1.8); margin-bottom: calc(var(--u) * .8); }
+  .vram-top span { color: var(--muted); }
+  .cores { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: calc(var(--u) * .8); text-align: center; }
+  .core-bar { height: calc(var(--u) * 7); border-radius: calc(var(--u) * .8); background: var(--track); position: relative; overflow: hidden; }
+  .core-bar i { position: absolute; inset: 0; background: linear-gradient(0deg, var(--accent), var(--accent2)); transform-origin: 50% 100%; transform: scaleY(0); transition: transform .45s cubic-bezier(.22, 1, .36, 1); will-change: transform; }
+  .core-lbl { font-size: calc(var(--u) * 1.4); margin-top: calc(var(--u) * .5); }
+  .core-lbl span { display: block; color: var(--muted); font-size: .9em; }
+  .fans { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1); }
+  .fan { display: flex; align-items: center; gap: calc(var(--u) * .8); font-size: calc(var(--u) * 1.7); background: var(--track); border-radius: 99px; padding: calc(var(--u) * .6) calc(var(--u) * 1.4); }
+  .fan svg { width: calc(var(--u) * 2.2); height: calc(var(--u) * 2.2); fill: var(--accent); }
+  .fan.spin svg { animation: spin var(--spd, 2s) linear infinite; will-change: transform; transform-origin: center; backface-visibility: hidden; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .fan span { color: var(--muted); }
+
+  /* Dischi */
+  .disk + .disk { margin-top: calc(var(--u) * 1.8); }
+  .disk-top { display: flex; justify-content: space-between; gap: calc(var(--u) * 1); font-size: calc(var(--u) * 1.8); margin-bottom: calc(var(--u) * .8); }
+  .disk-top b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .disk-top span { color: var(--muted); white-space: nowrap; }
+  .disk-io { display: flex; justify-content: space-between; font-size: calc(var(--u) * 1.5); color: var(--muted); margin-top: calc(var(--u) * .6); font-variant-numeric: tabular-nums; }
+  .disk-io .r { color: var(--accent); }
+  .disk-io .w { color: var(--accent2); }
+
+  /* Rete */
+  .net-row { display: flex; justify-content: space-between; font-size: calc(var(--u) * 2.2); font-variant-numeric: tabular-nums; }
+  .net-row div span { display: block; font-size: .7em; color: var(--muted); }
+  .dn { color: var(--accent); }
+  .upc { color: var(--accent2); }
+  .ping { display: flex; align-items: baseline; justify-content: space-between; font-size: calc(var(--u) * 1.8); margin-top: calc(var(--u) * 1.4); }
+  .ping b { font-size: 1.3em; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ping span { color: var(--muted); font-size: .85em; }
+  #spark { width: 100%; height: calc(var(--u) * 7); margin-top: calc(var(--u) * 1.4); display: block; }
+
+  /* Programmi */
+  .top-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: calc(var(--u) * 2.4); }
+  .top-cols h3 { font-size: calc(var(--u) * 1.6); color: var(--accent); font-weight: 600; margin-bottom: calc(var(--u) * 1); }
+  .top-cols ol { list-style: none; }
+  .top-cols li { font-size: calc(var(--u) * 1.6); }
+  .top-cols li + li { margin-top: calc(var(--u) * 1); }
+  .top-line { display: flex; justify-content: space-between; gap: calc(var(--u) * 1); }
+  .top-line b { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-line span { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .top-cols .meter { height: calc(var(--u) * .45); margin-top: calc(var(--u) * .4); }
+
+  /* Sistema */
+  .info { display: grid; grid-template-columns: auto 1fr; gap: calc(var(--u) * 1) calc(var(--u) * 2.4); font-size: calc(var(--u) * 1.7); }
+  .info dt { color: var(--muted); }
+  .info dd { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  #offline {
+    display: none; text-align: center; font-size: calc(var(--u) * 1.8); color: #ffcf8a;
+    background: rgba(255, 170, 60, .08); border: 1px solid rgba(255, 170, 60, .25);
+    border-radius: 99px; padding: calc(var(--u) * 1.1) calc(var(--u) * 3);
+  }
+  body.offline #offline { display: block; }
+  body.offline .live { opacity: .35; }
+
+  #audio { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: var(--audio-h, 16vh); pointer-events: none; z-index: 1; }
+
+  /* ---------- Widget spostabili ---------- */
+  .fit { width: fit-content; margin-left: auto; margin-right: auto; }
+  [data-drag] { position: relative; transform-origin: center; }
+  /* widget con posizione assoluta (disposizione fissata in Modalità modifica) */
+  [data-drag].pinned { position: fixed; margin: 0; z-index: 2; transform-origin: top left; }
+  .clockrow:has(> .pinned) { min-height: 0; }
+  body.editing [data-drag] { outline: 2px dashed var(--accent); outline-offset: calc(var(--u) * .7); cursor: move; }
+  body.editing [data-drag].selected { outline: 2px solid var(--accent2); z-index: 10; }
+  body.editing [data-drag]::before {
+    content: attr(data-label); position: absolute; left: 0; top: calc(var(--u) * -3);
+    font: 600 12px "Segoe UI", sans-serif; letter-spacing: .04em; white-space: nowrap;
+    color: var(--accent); -webkit-text-fill-color: var(--accent);
+  }
+  #editbar {
+    display: none; position: fixed; z-index: 20; left: 50%; bottom: 24px; transform: translateX(-50%);
+    width: max-content; max-width: calc(100vw - 32px); flex-wrap: wrap; justify-content: center;
+    align-items: center; gap: 10px 14px; padding: 12px 16px; border-radius: 18px;
+    background: rgba(10, 14, 26, .94); border: 1px solid var(--accent);
+    font: 13px "Segoe UI", sans-serif; color: #eef3ff;
+  }
+  body.editing #editbar { display: flex; }
+  #editbar .sep { width: 1px; align-self: stretch; background: rgba(255, 255, 255, .15); }
+  #editbar b { color: var(--accent); }
+  #editbar button {
+    font: inherit; color: #eef3ff; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .15);
+    border-radius: 99px; padding: 5px 12px; cursor: pointer; min-width: 32px;
+  }
+  #editbar button.primary { color: #000; background: var(--accent); border-color: transparent; }
+  #sz-val { min-width: 42px; text-align: center; font-variant-numeric: tabular-nums; }
+
+  /* ---------- Landscape 3-Column Bento Dashboard (16:9 / wide screens) ---------- */
+  @media (orientation: landscape) and (min-width: 960px) {
+    :root {
+      --u: calc(min(.68vw, .82vh) * var(--scale));
+    }
+    main {
+      width: min(1240px, calc(100vw - 48px));
+      max-width: none;
+      height: 100vh;
+      padding: 66px 0 60px;
+      display: grid;
+      grid-template-columns: minmax(0, .95fr) minmax(0, 1.3fr) minmax(0, .95fr);
+      grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+      align-content: stretch;
+      justify-content: stretch;
+    }
+    #row-a, #row-b, #row-c { display: contents; }
+
+    /* Compact Header Strip */
+    .clock {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 12px 22px;
+      border-radius: 14px;
+      background: rgba(18, 18, 20, .90);
+      border: 1px solid var(--line);
+      backdrop-filter: none;
+      text-align: left;
+    }
+    .clockrow { margin-top: 0; gap: 14px; order: 1; }
+    .clock .time { font-size: 46px; line-height: 1; }
+    .clock .clockrow.both .time { font-size: 38px; }
+    .clock #w-analog { width: 54px; }
+    .clock .clockrow.both #w-analog { width: 48px; }
+    .live-dot { width: 8px; height: 8px; margin-left: 10px; box-shadow: 0 0 0 3px rgba(154, 107, 255, .2); }
+    .greet { order: 2; font-size: 13px; margin: 0; color: #a1a1aa; }
+    .date { order: 3; font-size: 16px; margin: 0; margin-left: auto; color: #ffffff; font-weight: 500; }
+    .date-sub { order: 4; font-size: 12px; margin: 0; color: #a1a1aa; }
+
+    #offline {
+      grid-column: 1 / -1;
+      width: auto;
+      margin: 0;
+      padding: 8px 16px;
+      font-size: 12px;
+    }
+
+    /* Card placement across 3 columns */
+    #c-weather { grid-column: 1; grid-row: 2 / 4; }
+    #c-music   { grid-column: 1; grid-row: 4 / 6; }
+    #c-perf    { grid-column: 2; grid-row: 2 / 4; }
+    #c-sensors { grid-column: 2; grid-row: 4 / 6; }
+    main:has(#c-sensors.off) #c-perf,
+    main:has(#c-sensors.idle) #c-perf { grid-row: 2 / 6; }
+    #c-disks   { grid-column: 3; grid-row: 2; }
+    #c-net     { grid-column: 3; grid-row: 3; }
+    #c-top     { grid-column: 3; grid-row: 4; }
+    #c-sys     { grid-column: 3; grid-row: 5; }
+
+    /* Compact interior card rhythm */
+    .card {
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .gauges {
+      flex: 1;
+      align-items: center;
+      gap: 16px;
+    }
+    .gauges > div { max-width: 155px; }
+    .gauge .val { font-size: 34px; }
+    .glabel { font-size: 13px; margin-top: 6px; }
+    .gsub { font-size: 11px; margin-top: 2px; }
+
+    /* Weather */
+    .wx-icon { font-size: 48px; }
+    .wx-temp { font-size: 42px; }
+    .wx-desc { font-size: 13px; }
+    .wx-meta { font-size: 12px; margin-top: 12px; gap: 5px 12px; }
+    .wx-sun { font-size: 12px; margin-top: 10px; }
+    .wx-days { font-size: 11px; margin-top: auto; padding-top: 12px; }
+
+    /* Music */
+    #c-music { gap: 0; }
+    .mu {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      padding: 6px 0 12px;
+      min-height: 0;
+    }
+    .mu-cover {
+      width: clamp(110px, 14vh, 148px);
+      border-radius: 12px;
+      font-size: 40px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .75);
+    }
+    .mu-info { width: 100%; }
+    .mu-title { font-size: 16px; font-weight: 500; letter-spacing: -.015em; -webkit-line-clamp: 1; }
+    .mu-artist { font-size: 12.5px; margin-top: 3px; color: #a1a1aa; }
+    .mu-album { font-size: 11px; margin-top: 2px; color: #71717a; }
+    .mu-bar { margin-top: 0; height: 4px; }
+    .mu-time { font-size: 11px; margin-top: 6px; color: #8b8b93; }
+
+    /* Sensors */
+    .hw-part + .hw-part { margin-top: 10px; }
+    .tiles { gap: 8px; }
+    .tile { padding: 8px 10px; border-radius: 9px; }
+    .tile b { font-size: 20px; }
+    .tiles.small b { font-size: 15px; }
+    .tile span { font-size: 10px; margin-top: 2px; }
+    .tile .meter { margin-top: 5px; height: 4px; }
+    .vram-top { font-size: 12px; margin-bottom: 5px; }
+    .core-bar { height: 34px; border-radius: 5px; }
+    .core-lbl { font-size: 9.5px; margin-top: 3px; }
+    .fans { gap: 6px; }
+    .fan { font-size: 11px; padding: 4px 10px; gap: 5px; }
+    .fan svg { width: 13px; height: 13px; }
+
+    /* Right column compact cards */
+    .disk + .disk { margin-top: 8px; }
+    .disk-top { font-size: 12px; margin-bottom: 4px; }
+    .disk-io { font-size: 10.5px; margin-top: 3px; }
+    .meter { height: 6px; }
+
+    .net-row { font-size: 14px; }
+    .ping { font-size: 12px; margin-top: 6px; }
+    #spark { height: 44px; margin-top: auto; }
+
+    .top-cols { gap: 14px; }
+    .top-cols h3 { font-size: 11px; margin-bottom: 5px; }
+    .top-cols li { font-size: 10.5px; }
+    .top-cols li + li { margin-top: 4px; }
+    .top-cols .meter { height: 3px; margin-top: 2px; }
+
+    .info { font-size: 11.5px; gap: 4px 12px; }
+  }
+
+  .mu-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 10px;
+  }
+  .mu-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: #8b8b93;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: color .15s ease, background .15s ease, transform .1s ease;
+  }
+  .mu-btn:hover {
+    background: rgba(255, 255, 255, .07);
+    color: #ffffff;
+  }
+  .mu-btn:active {
+    transform: scale(.90);
+  }
+  .mu-btn.primary {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .09);
+    border: 1px solid rgba(255, 255, 255, .12);
+    color: #ffffff;
+  }
+  .mu-btn.primary:hover {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: #141416;
+  }
+  .mu-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+  }
+  .mu-btn.primary svg {
+    width: 15px;
+    height: 15px;
+  }
+
+
+  .wx-icon svg { width: 44px; height: 44px; display: block; stroke: #e4e4e7; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .wx-days i svg { width: 18px; height: 18px; display: inline-block; vertical-align: middle; stroke: #c4c4c8; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .wx-sun svg { width: 13px; height: 13px; display: inline-block; vertical-align: -2px; margin-right: 4px; stroke: #a1a1aa; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .wx-days .drop svg { width: 10px; height: 10px; display: inline-block; vertical-align: -1px; margin-right: 2px; stroke: #8b8b93; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .spark-peak { font-size: 10.5px; color: #71717a; font-variant-numeric: tabular-nums; margin-left: 6px; white-space: nowrap; }
+
+
+  .mu-bar {
+    position: relative;
+    cursor: pointer;
+    padding: 7px 0;
+    height: auto !important;
+    background: transparent !important;
+    overflow: visible !important;
+  }
+  .mu-bar-track {
+    position: relative;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--track);
+    overflow: hidden;
+    transition: height .12s ease;
+  }
+  .mu-bar:hover .mu-bar-track,
+  .mu-bar.seeking .mu-bar-track {
+    height: 5px;
+  }
+  .mu-bar i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    transition: none;
+    will-change: transform;
+  }
+  .mu-bar.seeking i {
+    background: #ffffff;
+  }
+  .mu-bar-thumb {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .55);
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform .12s ease;
+    pointer-events: none;
+  }
+  .mu-bar:hover .mu-bar-thumb,
+  .mu-bar.seeking .mu-bar-thumb {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+
+  /* ---------- 5 Layout Templates (landscape >= 960px) ---------- */
+  @media (orientation: landscape) and (min-width: 960px) {
+    /* Template 2: Mirrored (Left <-> Right swapped) */
+    html[data-layout="reversed"] #c-weather { grid-column: 3; grid-row: 2 / 4; }
+    html[data-layout="reversed"] #c-music   { grid-column: 3; grid-row: 4 / 6; }
+    html[data-layout="reversed"] #c-perf    { grid-column: 2; grid-row: 2 / 4; }
+    html[data-layout="reversed"] #c-sensors { grid-column: 2; grid-row: 4 / 6; }
+    html[data-layout="reversed"] #c-disks   { grid-column: 1; grid-row: 2; }
+    html[data-layout="reversed"] #c-net     { grid-column: 1; grid-row: 3; }
+    html[data-layout="reversed"] #c-top     { grid-column: 1; grid-row: 4; }
+    html[data-layout="reversed"] #c-sys     { grid-column: 1; grid-row: 5; }
+
+    /* Template 3: Right Dock (leaves left ~65% open for icons & art) */
+    html[data-layout="rightdock"] main {
+      width: min(640px, 42vw);
+      margin: 0 28px 0 auto;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+      padding: 58px 0 56px;
+    }
+    html[data-layout="rightdock"] .clock { grid-column: 1 / -1; grid-row: 1; padding: 10px 16px; }
+    html[data-layout="rightdock"] .clock .time { font-size: 36px; }
+    html[data-layout="rightdock"] #c-weather { grid-column: 1; grid-row: 2; }
+    html[data-layout="rightdock"] #c-music   { grid-column: 2; grid-row: 2; }
+    html[data-layout="rightdock"] #c-perf    { grid-column: 1 / -1; grid-row: 3; }
+    html[data-layout="rightdock"] #c-sensors { grid-column: 1 / -1; grid-row: 4; }
+    html[data-layout="rightdock"] #c-disks   { grid-column: 1; grid-row: 5; }
+    html[data-layout="rightdock"] #c-net     { grid-column: 2; grid-row: 5; }
+    html[data-layout="rightdock"] #c-top,
+    html[data-layout="rightdock"] #c-sys     { display: none !important; }
+    html[data-layout="rightdock"] .mu-cover  { width: 64px; }
+    html[data-layout="rightdock"] .mu        { flex-direction: row; text-align: left; gap: 10px; padding: 2px 0 6px; }
+    html[data-layout="rightdock"] .wx-days   { display: none; }
+    html[data-layout="rightdock"] .wx-sun    { display: none; }
+    html[data-layout="rightdock"] .wx-icon svg { width: 32px; height: 32px; }
+    html[data-layout="rightdock"] .wx-temp   { font-size: 30px; }
+    html[data-layout="rightdock"] .gauge .val { font-size: 26px; }
+    html[data-layout="rightdock"] .gauges > div { max-width: 112px; }
+    html[data-layout="rightdock"] #s-cores   { display: none; }
+
+    /* Template 4: Left Dock (mirrors Right Dock onto left edge) */
+    html[data-layout="leftdock"] main {
+      width: min(640px, 42vw);
+      margin: 0 auto 0 28px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+      padding: 58px 0 56px;
+    }
+    html[data-layout="leftdock"] .clock { grid-column: 1 / -1; grid-row: 1; padding: 10px 16px; }
+    html[data-layout="leftdock"] .clock .time { font-size: 36px; }
+    html[data-layout="leftdock"] #c-weather { grid-column: 1; grid-row: 2; }
+    html[data-layout="leftdock"] #c-music   { grid-column: 2; grid-row: 2; }
+    html[data-layout="leftdock"] #c-perf    { grid-column: 1 / -1; grid-row: 3; }
+    html[data-layout="leftdock"] #c-sensors { grid-column: 1 / -1; grid-row: 4; }
+    html[data-layout="leftdock"] #c-disks   { grid-column: 1; grid-row: 5; }
+    html[data-layout="leftdock"] #c-net     { grid-column: 2; grid-row: 5; }
+    html[data-layout="leftdock"] #c-top,
+    html[data-layout="leftdock"] #c-sys     { display: none !important; }
+    html[data-layout="leftdock"] .mu-cover  { width: 64px; }
+    html[data-layout="leftdock"] .mu        { flex-direction: row; text-align: left; gap: 10px; padding: 2px 0 6px; }
+    html[data-layout="leftdock"] .wx-days   { display: none; }
+    html[data-layout="leftdock"] .wx-sun    { display: none; }
+    html[data-layout="leftdock"] .wx-icon svg { width: 32px; height: 32px; }
+    html[data-layout="leftdock"] .wx-temp   { font-size: 30px; }
+    html[data-layout="leftdock"] .gauge .val { font-size: 26px; }
+    html[data-layout="leftdock"] .gauges > div { max-width: 112px; }
+    html[data-layout="leftdock"] #s-cores   { display: none; }
+
+    /* Template 5: Cinema (open center canvas, clock top-left, compact bottom bar) */
+    html[data-layout="cinema"] main {
+      width: min(1480px, calc(100vw - 48px));
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto 1fr 228px;
+      gap: 12px;
+      padding: 64px 0 58px;
+    }
+    html[data-layout="cinema"] .clock {
+      grid-column: 1 / 3;
+      grid-row: 1;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      background: transparent;
+      border: none;
+      padding: 6px 8px;
+    }
+    html[data-layout="cinema"] .clock .time { font-size: 76px; text-shadow: 0 4px 24px rgba(0, 0, 0, .55); }
+    html[data-layout="cinema"] .clock .date { margin-left: 0; font-size: 18px; text-shadow: 0 2px 14px rgba(0, 0, 0, .6); }
+    html[data-layout="cinema"] .clock .date-sub { text-shadow: 0 2px 12px rgba(0, 0, 0, .6); }
+    html[data-layout="cinema"] #c-weather { grid-column: 1; grid-row: 3; }
+    html[data-layout="cinema"] #c-music   { grid-column: 2; grid-row: 3; }
+    html[data-layout="cinema"] #c-perf    { grid-column: 3; grid-row: 3; }
+    html[data-layout="cinema"] #c-disks   { grid-column: 4; grid-row: 3; }
+    html[data-layout="cinema"] #c-net     { grid-column: 5; grid-row: 3; }
+    html[data-layout="cinema"] #c-sensors,
+    html[data-layout="cinema"] #c-top,
+    html[data-layout="cinema"] #c-sys     { display: none !important; }
+    html[data-layout="cinema"] .wx-days   { display: none; }
+    html[data-layout="cinema"] .wx-sun    { display: none; }
+    html[data-layout="cinema"] .wx-icon svg { width: 34px; height: 34px; }
+    html[data-layout="cinema"] .wx-temp   { font-size: 32px; }
+    html[data-layout="cinema"] .mu        { flex-direction: row; text-align: left; gap: 10px; padding: 0; }
+    html[data-layout="cinema"] .mu-cover  { width: 62px; }
+    html[data-layout="cinema"] .mu-title  { font-size: 14px; }
+    html[data-layout="cinema"] .gauge .val { font-size: 24px; }
+    html[data-layout="cinema"] .gauges    { gap: 10px; }
+    html[data-layout="cinema"] #spark     { height: 52px; }
+  }
+
+
+  #bg-video {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    display: none;
+    z-index: 0;
+  }
+  #bg-video.active { display: block; }
+
+</style>
+</head>
+<body>
+<div id="bg"></div><video id="bg-video" autoplay loop muted playsinline preload="auto"></video><div id="dim"></div><div id="glow"></div><div id="grid"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#59d1ff" id="g1"/><stop offset="1" stop-color="#b07cff" id="g2"/>
+  </linearGradient></defs>
+</svg>
+
+<main>
+  <section class="clock">
+    <div class="greet fit off" id="greet" data-drag="greet" data-i18n-label="w_greet" data-no-kc></div>
+    <div class="clockrow" id="clockrow">
+      <div id="w-analog" data-drag="analog" data-i18n-label="w_analog" data-no-kc></div>
+      <div class="time" id="timebox" data-drag="clock" data-i18n-label="w_clock" data-no-kc><span id="hh">00</span>:<span id="mm">00</span><small id="ss"></small><span class="live-dot off" id="live-dot" aria-hidden="true"></span></div>
+    </div>
+    <div class="date fit" id="date" data-drag="date" data-i18n-label="w_date" data-no-kc></div>
+    <div class="date-sub fit" id="datesub" data-drag="datesub" data-i18n-label="w_datesub" data-no-kc></div>
+  </section>
+
+  <div id="offline" class="fit" data-drag="offline" data-i18n-label="w_offline" data-i18n="offline" data-no-kc></div>
+
+  <div class="two" id="row-a">
+    <section class="card" id="c-weather" data-drag="weather" data-i18n-label="weather">
+      <h2 id="wx-title" data-hue="mono"><span class="h2-txt" data-i18n="weather"></span><span class="ki divider-ki"></span></h2>
+      <div class="wx-msg" id="wx-msg" data-i18n="loading" data-no-kc></div>
+      <div id="wx-body" class="off" data-no-kc>
+        <div class="wx-now">
+          <div class="wx-icon" id="wx-icon"></div>
+          <div><div class="wx-temp" id="wx-temp">–</div><div class="wx-desc" id="wx-desc"></div></div>
+        </div>
+        <div class="wx-meta" id="wx-meta"></div>
+        <div class="wx-sun" id="wx-sun"></div>
+        <div class="wx-days" id="wx-days"></div>
+      </div>
+    </section>
+
+    <section class="card" id="c-music" data-drag="music" data-i18n-label="w_music">
+      <h2 id="mu-head" data-hue="mono"><span class="h2-txt" data-i18n="now_playing"></span><span class="eq-bars paused" id="mu-eq" aria-hidden="true"><i class="eq-bar"></i><i class="eq-bar"></i><i class="eq-bar"></i></span><span class="ki divider-ki"></span></h2>
+      <div class="mu" data-no-kc>
+        <div class="mu-cover" id="mu-cover">♪</div>
+        <div class="mu-info">
+          <div class="mu-title" id="mu-title"></div>
+          <div class="mu-artist" id="mu-artist"></div>
+          <div class="mu-album" id="mu-album"></div>
+        </div>
+      </div>
+      <div class="meter mu-bar" id="mu-bar" data-no-kc><div class="mu-bar-track"><i id="mu-prog" style="transform:scaleX(0)"></i></div><span class="mu-bar-thumb" id="mu-thumb"></span></div>
+      <div class="mu-time" data-no-kc><span id="mu-pos">0:00</span><span id="mu-state"></span><span id="mu-dur">0:00</span></div>
+      <div class="mu-controls" data-no-kc>
+        <button class="mu-btn" id="mu-prev" type="button" title="Previous track" aria-label="Previous track">
+          <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+        </button>
+        <button class="mu-btn primary" id="mu-toggle" type="button" title="Play / Pause" aria-label="Play or Pause">
+          <svg id="mu-toggle-ico" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button class="mu-btn" id="mu-next" type="button" title="Next track" aria-label="Next track">
+          <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <section class="card live" id="c-perf" data-drag="perf" data-i18n-label="performance">
+    <h2 data-hue="mono"><span class="h2-txt" data-i18n="performance"></span><span class="ki divider-ki"></span></h2>
+    <div class="gauges" data-no-kc>
+      <div id="w-cpu"><div class="gauge" id="g-cpu"></div><div class="glabel">CPU</div><div class="gsub" id="cpu-sub">–</div></div>
+      <div id="w-ram"><div class="gauge" id="g-ram"></div><div class="glabel">RAM</div><div class="gsub" id="ram-sub">–</div></div>
+      <div id="w-gpu"><div class="gauge" id="g-gpu"></div><div class="glabel">GPU</div><div class="gsub" id="gpu-sub">–</div></div>
+    </div>
+  </section>
+
+  <section class="card live nohw" id="c-sensors" data-drag="sensors" data-i18n-label="sensors">
+    <h2 data-hue="mono"><span class="h2-txt" data-i18n="sensors"></span><span class="ki divider-ki"></span></h2>
+    <div class="hw-msg" data-i18n="hw_missing" data-no-kc></div>
+    <div class="hw-part tiles" id="s-temps" data-no-kc></div>
+    <div class="hw-part tiles small" id="s-freq" data-no-kc></div>
+    <div class="hw-part" id="s-vram" data-no-kc>
+      <div class="vram-top"><b data-i18n="vram"></b><span id="vram-txt">–</span></div>
+      <div class="meter"><i id="vram-bar" style="transform:scaleX(0)"></i></div>
+    </div>
+    <div class="hw-part cores" id="s-cores" data-no-kc></div>
+    <div class="hw-part fans" id="s-fans" data-no-kc></div>
+  </section>
+
+  <div class="two" id="row-b">
+    <section class="card live" id="c-disks" data-drag="disks" data-i18n-label="disks"><h2 data-hue="mono"><span class="h2-txt" data-i18n="disks"></span><span class="ki divider-ki"></span></h2><div id="disks" data-no-kc></div></section>
+    <section class="card live" id="c-net" data-drag="net" data-i18n-label="network">
+      <h2 data-hue="mono"><span class="h2-txt" data-i18n="network"></span><span class="ki divider-ki"></span><span class="spark-peak" id="spark-peak" data-no-kc></span></h2>
+      <div class="net-row" data-no-kc>
+        <div class="dn"><span>↓ Download</span><b id="down">–</b></div>
+        <div class="upc" style="text-align:right"><span>↑ Upload</span><b id="up">–</b></div>
+      </div>
+      <div class="ping" id="ping-row" data-no-kc><div>Ping <span id="ping-host"></span></div><b id="ping">–</b></div>
+      <canvas id="spark"></canvas>
+    </section>
+  </div>
+
+  <div class="two" id="row-c">
+    <section class="card live" id="c-top" data-drag="top" data-i18n-label="w_top">
+      <h2 data-hue="mono"><span class="h2-txt" data-i18n="top"></span><span class="ki divider-ki"></span></h2>
+      <div class="top-cols" data-no-kc>
+        <div id="top-cpu-col"><h3>CPU</h3><ol id="top-cpu"></ol></div>
+        <div id="top-ram-col"><h3>RAM</h3><ol id="top-ram"></ol></div>
+      </div>
+    </section>
+    <section class="card" id="c-sys" data-drag="sys" data-i18n-label="system">
+      <h2 data-hue="mono"><span class="h2-txt" data-i18n="system"></span><span class="ki divider-ki"></span></h2>
+      <dl class="info" data-no-kc>
+        <div class="row" id="r-host"><dt data-i18n="computer"></dt><dd id="i-host">–</dd></div>
+        <div class="row" id="r-os"><dt data-i18n="os"></dt><dd id="i-os">–</dd></div>
+        <div class="row" id="r-cpu"><dt data-i18n="cpu_name"></dt><dd id="i-cpu">–</dd></div>
+        <div class="row" id="r-gpu"><dt data-i18n="gpu_name"></dt><dd id="i-gpu">–</dd></div>
+        <div class="row" id="r-res"><dt data-i18n="resolution"></dt><dd id="i-res">–</dd></div>
+        <div class="row" id="r-up"><dt data-i18n="uptime"></dt><dd id="i-up">–</dd></div>
+      </dl>
+    </section>
+  </div>
+</main>
+
+<canvas id="audio"></canvas>
+<div id="night"></div>
+
+<div id="editbar" data-no-kc>
+  <span data-i18n="edit_help"></span>
+  <span class="sep"></span>
+  <span><span data-i18n="selected"></span> <b id="selname"></b></span>
+  <button id="sz-minus">−</button><span id="sz-val">–</span><button id="sz-plus">+</button>
+  <button id="sel-reset" data-i18n="reset_one"></button>
+  <button id="resetall" class="primary" data-i18n="reset_all"></button>
+</div>
+
+<script src="theme.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const setTxt = (el, v) => { if (el && el.textContent !== v) el.textContent = v; };
+// ?demo: dati finti al posto di helper, meteo e musica (per l'anteprima del Workshop)
+const DEMO = /[?&]demo\b/.test(location.search);
+
+/* ---------- Lingue / Languages ---------- */
+const I18N = {
+  tr: {
+    locale: 'tr-TR',
+    night: 'İyi geceler', morning: 'Günaydın', afternoon: 'İyi günler', evening: 'İyi akşamlar',
+    week: 'Hafta', day: 'Gün', days_short: 'g',
+    w_greet: 'Selamlama', w_analog: 'Analog saat', w_clock: 'Saat', w_date: 'Tarih',
+    w_datesub: 'Hafta / gün', w_offline: 'Uyarı', w_music: 'Müzik', w_top: 'Süreçler',
+    offline: 'Sistem verisi yok: <b>helper</b> servisini kur (127.0.0.1:47811)',
+    weather: 'Hava durumu', loading: 'Yükleniyor…', now_playing: 'Çalıyor', performance: 'Performans',
+    sensors: 'Sensörler', hw_missing: 'Sıcaklık, fan ve saat hızı için <b>LibreHardwareMonitor</b> başlat.',
+    vram: 'Video belleği', disks: 'Diskler', network: 'Ağ', top: 'En yoğun süreçler', system: 'Sistem',
+    computer: 'Bilgisayar', os: 'İşletim sistemi', cpu_name: 'İşlemci', gpu_name: 'Ekran kartı',
+    resolution: 'Çözünürlük', uptime: 'Çalışma süresi',
+    edit_help: 'Sürükle · tekerlek veya <b>− +</b> ile boyutlandır · çift tıkla sıfırla',
+    selected: 'Seçili:', none: 'yok', reset_one: 'Konumu sıfırla', reset_all: 'Tümünü sıfırla',
+    threads: 'izlek', free: 'boş', read: 'O', write: 'Y', unreachable: 'ulaşılamıyor',
+    no_track: 'Çalan parça yok', playing: '▶ Çalıyor', paused: '\u275A\u275A Duraklat\u0131ld\u0131',
+    only_we: 'Yalnızca Wallpaper Engine içinde aktif',
+    hotspot: 'GPU hot spot', gpu_mem: 'GPU belleği', cpu_power: 'CPU gücü', gpu_power: 'GPU gücü',
+    fan: 'Fan', stopped: 'durdu',
+    wx_city: 'Wallpaper Engine panelinden şehir yaz (Hava durumu → Şehir).',
+    wx_notfound: '"{0}" şehri bulunamadı.', wx_error: 'Hava durumu alınamıyor, tekrar denenecek.',
+    feels: 'Hissedilen', humidity: 'Nem', minmax: 'Min / Maks', wind: 'Rüzgar', sunrise: 'Gün doğumu', sunset: 'Gün batımı'
+  },
+  it: {
+    locale: 'it-IT',
+    night: 'Buonanotte', morning: 'Buongiorno', afternoon: 'Buon pomeriggio', evening: 'Buonasera',
+    week: 'Settimana', day: 'Giorno', days_short: 'g',
+    w_greet: 'Saluto', w_analog: 'Orologio analogico', w_clock: 'Orologio', w_date: 'Data',
+    w_datesub: 'Settimana / giorno', w_offline: 'Avviso', w_music: 'Musica', w_top: 'Programmi',
+    offline: 'Dati di sistema non disponibili: installa l\'<b>helper</b> (link nella descrizione dello sfondo)',
+    weather: 'Meteo', loading: 'Caricamento…', now_playing: 'In riproduzione', performance: 'Prestazioni',
+    sensors: 'Sensori', hw_missing: 'Avvia <b>LibreHardwareMonitor</b> per vedere temperature, ventole e frequenze.',
+    vram: 'Memoria video', disks: 'Dischi', network: 'Rete', top: 'Programmi più pesanti', system: 'Sistema',
+    computer: 'Computer', os: 'Sistema', cpu_name: 'Processore', gpu_name: 'Scheda video',
+    resolution: 'Risoluzione', uptime: 'Acceso da',
+    edit_help: 'Trascina i widget · rotellina o <b>− +</b> per la dimensione · doppio clic per rimettere a posto',
+    selected: 'Selezionato:', none: 'nessuno', reset_one: 'Rimetti a posto', reset_all: 'Ripristina tutto',
+    threads: 'thread', free: 'liberi', read: 'L', write: 'S', unreachable: 'non raggiungibile',
+    no_track: 'Nessun brano in riproduzione', playing: '▶ In riproduzione', paused: 'âšâš In pausa',
+    only_we: 'Disponibile solo dentro Wallpaper Engine',
+    hotspot: 'GPU hot spot', gpu_mem: 'Memoria GPU', cpu_power: 'Consumo CPU', gpu_power: 'Consumo GPU',
+    fan: 'Ventola', stopped: 'ferma',
+    wx_city: 'Scrivi la tua città nel pannello di Wallpaper Engine (Meteo → Città).',
+    wx_notfound: 'Città "{0}" non trovata.', wx_error: 'Meteo non disponibile: controllo la connessione e riprovo tra poco.',
+    feels: 'Percepita', humidity: 'Umidità', minmax: 'Min / Max', wind: 'Vento', sunrise: 'Alba', sunset: 'Tramonto'
+  },
+  en: {
+    locale: 'en-GB',
+    night: 'Good night', morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening',
+    week: 'Week', day: 'Day', days_short: 'd',
+    w_greet: 'Greeting', w_analog: 'Analog clock', w_clock: 'Clock', w_date: 'Date',
+    w_datesub: 'Week / day', w_offline: 'Notice', w_music: 'Music', w_top: 'Processes',
+    offline: 'System data unavailable: install the <b>helper</b> (link in the wallpaper description)',
+    weather: 'Weather', loading: 'Loading…', now_playing: 'Now playing', performance: 'Performance',
+    sensors: 'Sensors', hw_missing: 'Start <b>LibreHardwareMonitor</b> to see temperatures, fans and clocks.',
+    vram: 'Video memory', disks: 'Drives', network: 'Network', top: 'Top processes', system: 'System',
+    computer: 'Computer', os: 'System', cpu_name: 'Processor', gpu_name: 'Graphics card',
+    resolution: 'Resolution', uptime: 'Uptime',
+    edit_help: 'Drag the widgets · mouse wheel or <b>− +</b> to resize · double-click to reset',
+    selected: 'Selected:', none: 'none', reset_one: 'Reset position', reset_all: 'Reset all',
+    threads: 'threads', free: 'free', read: 'R', write: 'W', unreachable: 'unreachable',
+    no_track: 'Nothing playing', playing: '▶ Playing', paused: 'âšâš Paused',
+    only_we: 'Only available inside Wallpaper Engine',
+    hotspot: 'GPU hot spot', gpu_mem: 'GPU memory', cpu_power: 'CPU power', gpu_power: 'GPU power',
+    fan: 'Fan', stopped: 'stopped',
+    wx_city: 'Type your city in the Wallpaper Engine panel (Weather → City).',
+    wx_notfound: 'City "{0}" not found.', wx_error: 'Weather unavailable: checking the connection, retrying soon.',
+    feels: 'Feels like', humidity: 'Humidity', minmax: 'Min / Max', wind: 'Wind', sunrise: 'Sunrise', sunset: 'Sunset'
+  }
+};
+let LANG = 'en';
+const t = (k, ...args) => String(I18N[LANG][k] ?? I18N.en[k] ?? k).replace(/\{(\d)\}/g, (_, i) => args[i]);
+function applyI18n() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-label]').forEach(el => { el.dataset.label = t(el.dataset.i18nLabel); });
+}
+const S = {
+  h24: true, secs: true, audio: true, audioGain: 1.8, audioHeight: 16, sys: true, year: true, week: true, doy: true,
+  edit: false, snap: true, grid: 20, autoFit: true,
+  showName: false, customName: '', winName: '',
+  clock: true, clockStyle: 'digital', analogNumbers: true,
+  sensors: true, sensorsHideIdle: true, fansActive: true, diskIO: true, diskTemp: true,
+  topType: 'both', topCount: 5,
+  weatherCity: '', musicHideIdle: false, musicColors: false, bgImage: '', sky: false,
+  filmGrain: true, kineticIntro: true,
+  night: false, nightFrom: 23, nightTo: 7, nightLevel: 50,
+  accent: '0.604 0.42 1', accent2: '0.769 0.769 0.769'
+};
+const pad = n => String(n).padStart(2, '0');
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const root = document.documentElement.style;
+
+/* ---------- Formattazione ---------- */
+function bytes(b, dec = 1) {
+  const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0;
+  while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
+  return `${b.toFixed(i < 2 ? 0 : dec)} ${u[i]}`;
+}
+const rate = b => bytes(b) + '/s';
+function uptime(s) {
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return (d ? `${d}${t('days_short')} ` : '') + `${h}h ${pad(m)}m`;
+}
+const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${pad(s % 60)}`; };
+const tempColor = t => t >= 80 ? 'var(--hot)' : t >= 65 ? 'var(--warm)' : 'var(--text)';
+const num = (v, d = 0) => v == null || isNaN(v) ? '–' : Number(v).toFixed(d);
+
+/* ---------- Orologio ---------- */
+function weekNumber(d) {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
+}
+function tickGreeting() {
+  const hr = new Date().getHours();
+  const greeting = t(hr < 5 ? 'night' : hr < 13 ? 'morning' : hr < 18 ? 'afternoon' : 'evening');
+  const name = S.showName ? (S.customName || S.winName) : '';
+  $('greet').textContent = name ? `${greeting}, ${name}` : greeting;
+}
+function tickDate(d) {
+  $('date').textContent = cap(d.toLocaleDateString(t('locale'), { weekday: 'long', day: 'numeric', month: 'long' }))
+    + (S.year ? ' ' + d.getFullYear() : '');
+  const doy = Math.floor((d - new Date(d.getFullYear(), 0, 1)) / 864e5) + 1;
+  const sub = [];
+  if (S.week) sub.push(`${t('week')} ${weekNumber(d)}`);
+  if (S.doy) sub.push(`${t('day')} ${doy}`);
+  $('datesub').textContent = sub.join(' · ');
+  $('datesub').classList.toggle('off', !sub.length);
+}
+function tick() {
+  const d = new Date();
+  let h = d.getHours(), suffix = '';
+  if (!S.h24) { suffix = h < 12 ? ' AM' : ' PM'; h = h % 12 || 12; }
+  setTxt($('hh'), S.h24 ? pad(h) : String(h));
+  setTxt($('mm'), pad(d.getMinutes()));
+  setTxt($('ss'), (S.secs ? pad(d.getSeconds()) : '') + suffix);
+  if (d.getSeconds() === 0 || !$('date').textContent) {
+    tickGreeting();
+    tickDate(d);
+    updateNight();
+  }
+  setTimeout(tick, 1000 - d.getMilliseconds() + 5);
+}
+
+/* ---------- Orologio analogico ---------- */
+function buildAnalog() {
+  let s = '<svg viewBox="0 0 200 200"><circle class="a-face" cx="100" cy="100" r="97"/>';
+  for (let i = 0; i < 60; i++) {
+    const a = i * Math.PI / 30, long = i % 5 === 0, r1 = long ? 80 : 87, r2 = 92;
+    s += `<line class="${long ? 'a-tick5' : 'a-tick'}" x1="${100 + r1 * Math.sin(a)}" y1="${100 - r1 * Math.cos(a)}" x2="${100 + r2 * Math.sin(a)}" y2="${100 - r2 * Math.cos(a)}"/>`;
+  }
+  if (S.analogNumbers) {
+    for (let h = 1; h <= 12; h++) {
+      const a = h * Math.PI / 6;
+      s += `<text class="a-num" x="${100 + 67 * Math.sin(a)}" y="${100 - 67 * Math.cos(a)}">${h}</text>`;
+    }
+  }
+  s += '<line id="a-h" class="a-hour" x1="100" y1="100" x2="100" y2="50"/>'
+     + '<line id="a-m" class="a-min" x1="100" y1="100" x2="100" y2="26"/>'
+     + '<line id="a-s" class="a-sec" x1="100" y1="118" x2="100" y2="16"/>'
+     + '<circle class="a-dot" cx="100" cy="100" r="5"/></svg>';
+  $('w-analog').innerHTML = s;
+}
+function updateAnalog() {
+  if ($('w-analog').classList.contains('off')) return;
+  const d = new Date();
+  const sec = d.getSeconds() + d.getMilliseconds() / 1000;
+  const min = d.getMinutes() + sec / 60;
+  const hr = d.getHours() % 12 + min / 60;
+  $('a-h').setAttribute('transform', `rotate(${hr * 30} 100 100)`);
+  $('a-m').setAttribute('transform', `rotate(${min * 6} 100 100)`);
+  $('a-s').setAttribute('transform', `rotate(${sec * 6} 100 100)`);
+  $('a-s').style.display = S.secs ? '' : 'none';
+}
+
+/* ---------- Attenuazione notturna ---------- */
+function updateNight() {
+  const h = new Date().getHours();
+  const inRange = S.nightFrom <= S.nightTo ? (h >= S.nightFrom && h < S.nightTo) : (h >= S.nightFrom || h < S.nightTo);
+  $('night').style.opacity = S.night && inRange ? S.nightLevel / 100 : 0;
+}
+
+/* ---------- Indicatori circolari ---------- */
+const R = 52, C = 2 * Math.PI * R;
+const gauges = {};
+for (const k of ['cpu', 'ram', 'gpu']) {
+  const el = $('g-' + k);
+  el.innerHTML = `<svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="${R}" fill="none" stroke-width="9"/>
+    <circle class="bar" cx="60" cy="60" r="${R}" fill="none" stroke-width="9" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
+    <div class="val"><b style="font-weight:inherit"><em style="font-style:normal">–</em><span></span></b></div>`;
+  gauges[k] = { bar: el.querySelector('.bar'), num: el.querySelector('.val em'), unit: el.querySelector('.val span') };
+}
+function setGauge(k, pct) {
+  const g = gauges[k];
+  if (pct == null || isNaN(pct)) {
+    g.bar.style.strokeDashoffset = C;
+    setTxt(g.num, '–'); setTxt(g.unit, '');
+    return;
+  }
+  pct = Math.max(0, Math.min(100, pct));
+  g.bar.style.strokeDashoffset = (C * (1 - pct / 100)).toFixed(2);
+  setTxt(g.num, String(Math.round(pct)));
+  setTxt(g.unit, '%');
+}
+
+/* ---------- Grafico rete ---------- */
+const hist = { down: Array(60).fill(0), up: Array(60).fill(0) };
+function drawSpark() {
+  const cv = $('spark'), dpr = Math.min(devicePixelRatio || 1, 1.5);
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+  const max = Math.max(1024, ...hist.down, ...hist.up);
+  const peakEl = $('spark-peak');
+  if (peakEl) setTxt(peakEl, 'peak ' + rate(max));
+  const line = (arr, color) => {
+    const pts = arr.map((v, i) => [i / (arr.length - 1) * w, h - (v / max) * (h - 6) - 2]);
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) {
+      const px = pts[i - 1][0], py = pts[i - 1][1];
+      const mx = (px + pts[i][0]) * .5, my = (py + pts[i][1]) * .5;
+      ctx.quadraticCurveTo(px, py, mx, my);
+    }
+    const lastPt = pts[pts.length - 1];
+    ctx.lineTo(lastPt[0], lastPt[1]);
+    ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.stroke();
+    ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
+    ctx.globalAlpha = .09; ctx.fillStyle = color; ctx.fill(); ctx.globalAlpha = 1;
+  };
+  line(hist.up, css('--accent2'));
+  line(hist.down, css('--accent'));
+}
+
+/* ---------- Dati di sistema (da stats.js) ---------- */
+let last = null;
+function setOnline(on) { document.body.classList.toggle('offline', !on); }
+
+function apply(d) {
+  if (!d || Date.now() - d.ts > 12000) { setOnline(false); return; }
+  setOnline(true);
+  last = d;
+  const hw = d.hw || null;
+
+  setGauge('cpu', d.cpu);
+  $('cpu-sub').textContent = [d.cores ? `${d.cores} ${t('threads')}` : '', hw && hw.cpuTemp != null ? `${num(hw.cpuTemp)}°C` : ''].filter(Boolean).join(' · ');
+  setGauge('ram', d.ramUsed / d.ramTot * 100);
+  $('ram-sub').textContent = `${bytes(d.ramUsed)} / ${bytes(d.ramTot, 0)}`;
+  setGauge('gpu', d.gpu);
+  $('gpu-sub').textContent = hw && hw.gpuTemp != null ? `${num(hw.gpuTemp)}°C · ${num(hw.gpuClock)} MHz` : (d.gpu == null ? 'n/d' : '3D');
+
+  renderSensors(hw);
+  renderDisks();
+
+  $('down').textContent = rate(d.down || 0);
+  $('up').textContent = rate(d.up || 0);
+  hist.down.push(d.down || 0); hist.down.shift();
+  hist.up.push(d.up || 0); hist.up.shift();
+  drawSpark();
+  const p = d.ping;
+  $('ping').textContent = p == null ? t('unreachable') : `${p} ms`;
+  $('ping').style.color = p == null ? 'var(--hot)' : p < 40 ? 'var(--accent)' : p < 100 ? 'var(--warm)' : 'var(--hot)';
+  $('ping-host').textContent = d.pingHost ? `(${d.pingHost})` : '';
+
+  renderTop();
+
+  S.winName = d.name || d.user || '';
+  $('i-host').textContent = d.host || '–';
+  $('i-os').textContent = d.os || '–';
+  $('i-cpu').textContent = d.cpuName || '–';
+  $('i-gpu').textContent = d.gpuName || '–';
+  $('i-up').textContent = uptime(d.uptime || 0);
+}
+
+const FAN_SVG = '<svg viewBox="0 0 24 24"><path d="M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm.5-9C17 2 17.1 5.6 14.8 6.7c-1 .5-1.4 1.4-1.6 2.3.5.2.9.5 1.2.9 3.7-2 7.6-1.2 7.6 2.6 0 4.5-3.6 4.6-4.7 2.3-.5-1-1.4-1.4-2.3-1.6-.2.5-.5.9-.9 1.2 2 3.7 1.2 7.6-2.6 7.6-4.5 0-4.6-3.6-2.3-4.7 1-.5 1.4-1.4 1.6-2.3-.5-.2-.9-.5-1.2-.9-3.7 2-7.6 1.2-7.6-2.6 0-4.5 3.6-4.6 4.7-2.3.5 1 1.4 1.4 2.3 1.6.2-.5.5-.9.9-1.2C7.8 5.9 8.6 2 12.5 2z"/></svg>';
+
+// l'helper invia il numero della ventola della scheda madre ("2"), la GPU è segnalata a parte
+const fanName = f => f.gpu ? (String(f.n).startsWith('GPU') ? String(f.n) : 'GPU') : /^\d+$/.test(String(f.n)) ? `${t('fan')} ${f.n}` : String(f.n);
+
+function renderSensors(hw) {
+  $('c-sensors').classList.toggle('nohw', !hw);
+  $('c-sensors').classList.toggle('idle', !hw && S.sensorsHideIdle);
+  if (!hw) return;
+
+  const temps = [
+    ['CPU', hw.cpuTemp], ['GPU', hw.gpuTemp], [t('hotspot'), hw.gpuHot], ['RAM', hw.ramTemp]
+  ].filter(x => x[1] != null);
+  const tBox = $('s-temps');
+  const tKey = temps.map(x => x[0]).join('|');
+  if (tBox.dataset.key !== tKey) {
+    tBox.dataset.key = tKey;
+    tBox.innerHTML = temps.map(([l]) => `<div class="tile"><b><em style="font-style:normal">–</em><small>°C</small></b><span>${esc(l)}</span><div class="meter"><i></i></div></div>`).join('');
+  }
+  const tNodes = tBox.children;
+  for (let i = 0; i < temps.length; i++) {
+    const v = temps[i][1], tile = tNodes[i];
+    const b = tile.firstElementChild, bar = tile.lastElementChild.firstElementChild;
+    b.style.color = tempColor(v);
+    setTxt(b.firstElementChild, num(v));
+    bar.classList.toggle('warn', v >= 80);
+    bar.style.transform = `scaleX(${Math.max(0, Math.min(1, v / 100)).toFixed(4)})`;
+  }
+
+  const freq = [
+    ['CPU', hw.cpuClock != null ? num(hw.cpuClock / 1000, 2) : null, 'GHz'],
+    ['GPU', hw.gpuClock != null ? num(hw.gpuClock) : null, 'MHz'],
+    [t('gpu_mem'), hw.gpuMemClock != null ? num(hw.gpuMemClock) : null, 'MHz'],
+    [t('cpu_power'), hw.cpuPower != null ? num(hw.cpuPower) : null, 'W'],
+    [t('gpu_power'), hw.gpuPower != null ? num(hw.gpuPower) : null, 'W']
+  ].filter(f => f[1] != null);
+  const fBox = $('s-freq');
+  const fKey = freq.map(x => x[0] + x[2]).join('|');
+  if (fBox.dataset.key !== fKey) {
+    fBox.dataset.key = fKey;
+    fBox.innerHTML = freq.map(([l, , u]) => `<div class="tile"><b><em style="font-style:normal">–</em><small>${u}</small></b><span>${esc(l)}</span></div>`).join('');
+  }
+  const fNodes = fBox.children;
+  for (let i = 0; i < freq.length; i++) {
+    setTxt(fNodes[i].firstElementChild.firstElementChild, freq[i][1]);
+  }
+
+  if (hw.vramTot) {
+    setTxt($('vram-txt'), `${(hw.vramUsed / 1024).toFixed(1)} / ${(hw.vramTot / 1024).toFixed(1)} GB`);
+    $('vram-bar').style.transform = `scaleX(${Math.max(0, Math.min(1, hw.vramUsed / hw.vramTot)).toFixed(4)})`;
+  }
+
+  const cores = [].concat(hw.cores || []);
+  const cBox = $('s-cores');
+  const cKey = String(cores.length);
+  if (cBox.dataset.key !== cKey) {
+    cBox.dataset.key = cKey;
+    cBox.innerHTML = cores.map(c => `<div><div class="core-bar"><i></i></div><div class="core-lbl">C${c.n}<span>–</span></div></div>`).join('');
+  }
+  const cNodes = cBox.children;
+  for (let i = 0; i < cores.length; i++) {
+    const c = cores[i], el = cNodes[i];
+    el.firstElementChild.firstElementChild.style.transform = `scaleY(${Math.max(0, Math.min(1, c.l / 100)).toFixed(4)})`;
+    setTxt(el.lastElementChild.lastElementChild, c.t != null ? num(c.t) + '°' : num(c.l) + '%');
+  }
+
+  let rawFans = [].concat(hw.fans || []);
+  if (S.fansActive) rawFans = rawFans.filter(f => f.rpm > 0 || f.gpu);
+  const fans = [];
+  const gpuStopped = rawFans.filter(f => f.gpu && f.rpm <= 0);
+  rawFans.forEach(f => {
+    if (f.gpu && f.rpm <= 0) return;
+    fans.push(f);
+  });
+  if (gpuStopped.length) fans.push({ n: gpuStopped.length > 1 ? `GPU \u00D7${gpuStopped.length}` : 'GPU', rpm: 0, gpu: true });
+  fans.sort((a, b) => (!!b.gpu - !!a.gpu) || String(a.n).localeCompare(String(b.n), 'en', { numeric: true }));
+  const fanBox = $('s-fans');
+  const fanKey = fans.map(f => fanName(f)).join('|');
+  if (fanBox.dataset.key !== fanKey) {
+    fanBox.dataset.key = fanKey;
+    fanBox.innerHTML = fans.map(f => `<div class="fan">${FAN_SVG}${esc(fanName(f))} <span></span></div>`).join('');
+  }
+  const fanNodes = fanBox.children;
+  for (let i = 0; i < fans.length; i++) {
+    const f = fans[i], el = fanNodes[i];
+    el.classList.toggle('spin', f.rpm > 0);
+    el.style.setProperty('--spd', f.rpm > 0 ? Math.max(.25, 1500 / f.rpm).toFixed(2) + 's' : '0s');
+    setTxt(el.lastElementChild, f.rpm > 0 ? num(f.rpm) + ' RPM' : t('stopped'));
+  }
+  fanBox.dataset.empty = fans.length ? '' : '1';
+}
+
+function renderDisks() {
+  if (!last) return;
+  const arr = [].concat(last.disks || []);
+  const box = $('disks');
+  const key = arr.map(k => k.n + (k.l || '')).join('|') + ':' + (S.diskIO ? 1 : 0) + (S.diskTemp ? 1 : 0);
+  if (box.dataset.key !== key) {
+    box.dataset.key = key;
+    box.innerHTML = arr.map(k => `<div class="disk"><div class="disk-top"><b>${esc(k.n)}${k.l ? ' ' + esc(k.l) : ''}</b><span></span></div>
+      <div class="meter"><i></i></div>
+      ${S.diskIO || S.diskTemp ? '<div class="disk-io"><span class="r"></span><span class="w"></span><span class="t"></span></div>' : ''}</div>`).join('');
+  }
+  const nodes = box.children;
+  for (let i = 0; i < arr.length; i++) {
+    const k = arr[i], el = nodes[i], used = (k.t - k.f) / k.t * 100;
+    setTxt(el.firstElementChild.lastElementChild, `${bytes(k.f, 0)} ${t('free')}`);
+    const bar = el.children[1].firstElementChild;
+    bar.classList.toggle('warn', used > 90);
+    bar.style.transform = `scaleX(${Math.max(0, Math.min(1, used / 100)).toFixed(4)})`;
+    const io = el.children[2];
+    if (io) {
+      setTxt(io.children[0], S.diskIO ? `${t('read')} ${rate(k.r || 0)}` : '');
+      setTxt(io.children[1], S.diskIO ? `${t('write')} ${rate(k.w || 0)}` : '');
+      const te = io.children[2];
+      if (S.diskTemp && k.temp != null) { setTxt(te, `${num(k.temp)}°C`); te.style.color = tempColor(k.temp); }
+      else setTxt(te, '');
+    }
+  }
+}
+
+function patchTop(ol, arr, fmt) {
+  arr = [].concat(arr || []).slice(0, S.topCount);
+  const max = Math.max(...arr.map(x => x.v), 0.0001);
+  if (ol.children.length !== arr.length) {
+    ol.innerHTML = arr.map(() => '<li><div class="top-line"><b></b><span></span></div><div class="meter"><i></i></div></li>').join('');
+  }
+  for (let i = 0; i < arr.length; i++) {
+    const li = ol.children[i], x = arr[i];
+    setTxt(li.firstElementChild.firstElementChild, x.n);
+    setTxt(li.firstElementChild.lastElementChild, fmt(x.v));
+    li.lastElementChild.firstElementChild.style.transform = `scaleX(${Math.max(0, Math.min(1, x.v / max)).toFixed(4)})`;
+  }
+}
+function renderTop() {
+  if (!last) return;
+  patchTop($('top-cpu'), last.topCpu, v => v.toFixed(1) + '%');
+  patchTop($('top-ram'), last.topRam, v => bytes(v));
+}
+
+// i dati arrivano dall'helper, un piccolo server raggiungibile solo da questo PC
+const HELPER_URL = 'http://127.0.0.1:47811/stats';
+function sendMedia(action) {
+  if (DEMO) return;
+  fetch(`http://127.0.0.1:47811/media?action=${action}`, { cache: 'no-store' }).catch(() => {});
+}
+['mu-prev', 'mu-toggle', 'mu-next'].forEach((id, i) => {
+  const act = ['prev', 'playpause', 'next'][i];
+  const btn = $(id);
+  if (btn) {
+    btn.addEventListener('mousedown', e => e.stopPropagation());
+    btn.addEventListener('click', e => { e.stopPropagation(); sendMedia(act); });
+  }
+});
+
+let statsBusy = false, lastOk = 0;
+async function loadStats() {
+  if (DEMO) { apply(demoStats()); return; }
+  if (document.hidden || statsBusy) return;                 // una richiesta alla volta
+  statsBusy = true;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 5000);
+  try {
+    const r = await fetch(HELPER_URL, { cache: 'no-store', signal: ctrl.signal });
+    const d = await r.json();
+    d.ts = Date.now();                   // conta quando è arrivato, non l'orologio dell'helper
+    lastOk = d.ts;
+    apply(d);
+  } catch (e) {
+    // l'avviso compare solo se l'helper non risponde da un po', non per una richiesta persa
+    if (Date.now() - lastOk > 10000) setOnline(false);
+  } finally { clearTimeout(timer); statsBusy = false; }
+}
+
+
+
+(function bindSeekbar() {
+  const bar = $('mu-bar');
+  if (!bar) return;
+  let lastRatio = 0;
+  const ratioFromEvent = e => {
+    const r = bar.getBoundingClientRect();
+    return Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(r.width, 1)));
+  };
+  let lastSentRatio = -1;
+  const pushSeek = ratio => {
+    if (!MU.dur) return;
+    const sec = Math.max(0, Math.min(MU.dur, ratio * MU.dur));
+    MU.pos = sec;
+    MU.at = performance.now();
+    lastSentRatio = ratio;
+    fetch(`http://127.0.0.1:47811/seek?sec=${sec.toFixed(2)}`, { cache: 'no-store' }).catch(() => {});
+  };
+  bar.addEventListener('pointerdown', e => {
+    if (S.edit || !MU.dur || DEMO) return;
+    e.stopPropagation();
+    e.preventDefault();
+    muSeeking = true;
+    bar.classList.add('seeking');
+    bar.setPointerCapture(e.pointerId);
+    lastRatio = ratioFromEvent(e);
+    setSeekVisual(lastRatio);
+    setTxt($('mu-pos'), mmss(lastRatio * MU.dur));
+    pushSeek(lastRatio);
+  });
+  bar.addEventListener('pointermove', e => {
+    if (!muSeeking || !MU.dur) return;
+    lastRatio = ratioFromEvent(e);
+    setSeekVisual(lastRatio);
+    setTxt($('mu-pos'), mmss(lastRatio * MU.dur));
+  });
+  const finishSeek = e => {
+    if (!muSeeking) return;
+    muSeeking = false;
+    bar.classList.remove('seeking');
+    try { bar.releasePointerCapture(e.pointerId); } catch {}
+    if (!MU.dur) return;
+    if (Math.abs(lastRatio - lastSentRatio) > 0.005) pushSeek(lastRatio);
+  };
+  bar.addEventListener('pointerup', finishSeek);
+  bar.addEventListener('pointercancel', finishSeek);
+})();
+
+function showRes() {
+  $('i-res').textContent = DEMO ? '1080 × 1920' : `${Math.round(screen.width * devicePixelRatio)} × ${Math.round(screen.height * devicePixelRatio)}`;
+}
+
+/* ---------- Meteo (Open-Meteo, gratuito e senza chiave) ---------- */
+// codice meteo WMO -> [italiano, inglese, icona di giorno, icona di notte]
+
+const WX_SVG = {
+  sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+  moon: '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  part: '<svg viewBox="0 0 24 24"><path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41M15.947 12.65a4 4 0 0 0-5.925-4.128M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6z"/></svg>',
+  cloud: '<svg viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg>',
+  fog: '<svg viewBox="0 0 24 24"><path d="M4 14h16M4 18h12M6 10a5 5 0 0 1 9.9-1A3.5 3.5 0 0 1 17 10"/></svg>',
+  rain: '<svg viewBox="0 0 24 24"><path d="M16 13H8a4 4 0 0 1 0-8 5 5 0 0 1 9.5 1.5A3.5 3.5 0 0 1 16 13z"/><path d="M8 16v3M12 16v4M16 16v3"/></svg>',
+  snow: '<svg viewBox="0 0 24 24"><path d="M16 13H8a4 4 0 0 1 0-8 5 5 0 0 1 9.5 1.5A3.5 3.5 0 0 1 16 13z"/><path d="M8 17h.01M12 19h.01M16 17h.01"/></svg>',
+  storm: '<svg viewBox="0 0 24 24"><path d="M16 13H8a4 4 0 0 1 0-8 5 5 0 0 1 9.5 1.5A3.5 3.5 0 0 1 16 13z"/><path d="m13 13-3 5h4l-2 4"/></svg>',
+  sunrise: '<svg viewBox="0 0 24 24"><path d="M12 2v6M4.93 10.93l1.41 1.41M2 18h2M20 18h2M19.07 10.93l-1.41 1.41M22 22H2M8 6l4-4 4 4M16 18a4 4 0 0 0-8 0"/></svg>',
+  sunset: '<svg viewBox="0 0 24 24"><path d="M12 10V2M4.93 10.93l1.41 1.41M2 18h2M20 18h2M19.07 10.93l-1.41 1.41M22 22H2M16 6l-4 4-4-4M16 18a4 4 0 0 0-8 0"/></svg>',
+  drop: '<svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'
+};
+function wxIconKey(code, day = 1) {
+  if (code === 0 || code === 1) return day ? 'sun' : 'moon';
+  if (code === 2) return day ? 'part' : 'cloud';
+  if (code === 3) return 'cloud';
+  if (code === 45 || code === 48) return 'fog';
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+  if (code >= 95 || code === 82) return 'storm';
+  return 'rain';
+}
+
+const WMO = {
+  0: ['Sereno', 'Clear sky', '\u2600\uFE0F', '\uD83C\uDF19'], 1: ['Poco nuvoloso', 'Mainly clear', '\uD83C\uDF24\uFE0F', '\uD83C\uDF19'],
+  2: ['Parzialmente nuvoloso', 'Partly cloudy', '\u26C5', '\u2601\uFE0F'], 3: ['Coperto', 'Overcast', '\u2601\uFE0F'],
+  45: ['Nebbia', 'Fog', '\uD83C\uDF2B\uFE0F'], 48: ['Nebbia con brina', 'Freezing fog', '\uD83C\uDF2B\uFE0F'],
+  51: ['Pioggerella debole', 'Light drizzle', '\uD83C\uDF26\uFE0F'], 53: ['Pioggerella', 'Drizzle', '\uD83C\uDF26\uFE0F'], 55: ['Pioggerella intensa', 'Heavy drizzle', '\uD83C\uDF27\uFE0F'],
+  56: ['Pioggerella gelata', 'Freezing drizzle', '\uD83C\uDF27\uFE0F'], 57: ['Pioggerella gelata', 'Freezing drizzle', '\uD83C\uDF27\uFE0F'],
+  61: ['Pioggia debole', 'Light rain', '\uD83C\uDF26\uFE0F'], 63: ['Pioggia', 'Rain', '\uD83C\uDF27\uFE0F'], 65: ['Pioggia forte', 'Heavy rain', '\uD83C\uDF27\uFE0F'],
+  66: ['Pioggia gelata', 'Freezing rain', '\uD83C\uDF27\uFE0F'], 67: ['Pioggia gelata forte', 'Heavy freezing rain', '\uD83C\uDF27\uFE0F'],
+  71: ['Neve debole', 'Light snow', '\uD83C\uDF28\uFE0F'], 73: ['Neve', 'Snow', '\u2744\uFE0F'], 75: ['Neve forte', 'Heavy snow', '\u2744\uFE0F'], 77: ['Granelli di neve', 'Snow grains', '\uD83C\uDF28\uFE0F'],
+  80: ['Rovesci deboli', 'Light showers', '\uD83C\uDF26\uFE0F'], 81: ['Rovesci', 'Showers', '\uD83C\uDF27\uFE0F'], 82: ['Rovesci violenti', 'Violent showers', '\u26C8\uFE0F'],
+  85: ['Rovesci di neve', 'Snow showers', '\uD83C\uDF28\uFE0F'], 86: ['Forti rovesci di neve', 'Heavy snow showers', '\u2744\uFE0F'],
+  95: ['Temporale', 'Thunderstorm', '\u26C8\uFE0F'], 96: ['Temporale con grandine', 'Thunderstorm with hail', '\u26C8\uFE0F'], 99: ['Temporale con grandine', 'Thunderstorm with hail', '\u26C8\uFE0F']
+};
+const wmo = (code, day = 1) => {
+  const w = WMO[code] || ['\u2013', '\u2013', '\uD83C\uDF21\uFE0F'];
+  const trMap = {
+    0: 'Açık', 1: 'Az bulutlu', 2: 'Parçalı bulutlu', 3: 'Kapalı',
+    45: 'Sis', 48: 'Kırağılı sis', 51: 'Hafif çisenti', 53: 'Çisenti', 55: 'Yoğun çisenti',
+    56: 'Dondurucu çisenti', 57: 'Dondurucu çisenti', 61: 'Hafif yağmur', 63: 'Yağmur', 65: 'Şiddetli yağmur',
+    66: 'Dondurucu yağmur', 67: 'Şiddetli dondurucu yağmur', 71: 'Hafif kar', 73: 'Kar', 75: 'Yoğun kar',
+    77: 'Kar taneleri', 80: 'Hafif sağanak', 81: 'Sağanak', 82: 'Şiddetli sağanak',
+    85: 'Kar sağanağı', 86: 'Yoğun kar sağanağı', 95: 'Gökgürültülü fırtına',
+    96: 'Dolulu fırtına', 99: 'Dolulu fırtına'
+  };
+  return { text: LANG === 'tr' ? (trMap[code] || w[1]) : LANG === 'it' ? w[0] : w[1], icon: !day && w[3] ? w[3] : w[2] };
+};
+let lastWeather = null;
+const WX = { query: null, lat: null, lon: null, name: '' };
+let wxTimer = null;
+
+function wxMessage(msg) {
+  $('wx-msg').textContent = msg; $('wx-msg').classList.remove('off');
+  $('wx-body').classList.add('off');
+}
+async function detectGeo() {
+  const KEY = 'vsc-geo-v2';
+  try {
+    const cached = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (cached && Date.now() - cached.ts < 6 * 3600 * 1000 && cached.lat != null && cached.src === 'win') return cached;
+  } catch {}
+  // 1) Native Windows Location Service via local helper (accurate to neighborhood, beats ISP routing)
+  try {
+    const wg = await (await fetch('http://127.0.0.1:47811/geo', { cache: 'no-store' })).json();
+    if (wg && wg.ok && wg.lat != null && wg.lon != null) {
+      let name = 'Local';
+      try {
+        const rev = await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${wg.lat}&longitude=${wg.lon}&localityLanguage=${LANG}`)).json();
+        name = rev.locality || rev.city || rev.principalSubdivision || 'Local';
+      } catch {}
+      const res = { lat: Number(wg.lat), lon: Number(wg.lon), name, src: 'win', ts: Date.now() };
+      try { localStorage.setItem(KEY, JSON.stringify(res)); } catch {}
+      return res;
+    }
+  } catch {}
+  // 2) Fallback: IP geolocation (only if Windows Location Service is disabled)
+  const providers = [
+    async () => {
+      const d = await (await fetch('https://get.geojs.io/v1/ip/geo.json')).json();
+      if (d && d.latitude && d.longitude) return { lat: Number(d.latitude), lon: Number(d.longitude), name: d.city || d.region || d.country || 'Local', src: 'ip' };
+    },
+    async () => {
+      const d = await (await fetch('https://ipapi.co/json/')).json();
+      if (d && d.latitude && d.longitude) return { lat: Number(d.latitude), lon: Number(d.longitude), name: d.city || d.region || d.country_name || 'Local', src: 'ip' };
+    }
+  ];
+  for (const fn of providers) {
+    try {
+      const res = await fn();
+      if (res) {
+        res.ts = Date.now();
+        try { localStorage.setItem(KEY, JSON.stringify(res)); } catch {}
+        return res;
+      }
+    } catch {}
+  }
+  return null;
+}
+async function loadWeather() {
+  if (DEMO) { WX.name = 'Bolzano'; renderWeather(demoWeather()); return; }
+  try {
+    if (!S.weatherCity) {
+      if (WX.query !== '__auto__') {
+        const g = await detectGeo();
+        if (!g) { wxMessage(t('wx_city')); return; }
+        Object.assign(WX, { query: '__auto__', lat: g.lat, lon: g.lon, name: g.name });
+      }
+    } else if (WX.query !== S.weatherCity) {
+      const g = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(S.weatherCity)}&count=1&language=${LANG}&format=json`)).json();
+      if (!g.results || !g.results.length) { wxMessage(t('wx_notfound', S.weatherCity)); return; }
+      const r = g.results[0];
+      Object.assign(WX, { query: S.weatherCity, lat: r.latitude, lon: r.longitude, name: r.name });
+    }
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${WX.lat}&longitude=${WX.lon}`
+      + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day'
+      + '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max'
+      + '&timezone=auto&forecast_days=6';
+    renderWeather(await (await fetch(url)).json());
+  } catch (e) {
+    wxMessage(t('wx_error'));
+    clearTimeout(wxTimer); wxTimer = setTimeout(loadWeather, 60000);
+  }
+}
+function renderWeather(w) {
+  if (!w) return;
+  lastWeather = w;
+  const c = w.current, dy = w.daily;
+  const now = wmo(c.weather_code, c.is_day);
+  const titleTxt = $('wx-title').querySelector('.h2-txt');
+  if (titleTxt) titleTxt.textContent = `${t('weather')} · ${WX.name}`;
+  else $('wx-title').textContent = `${t('weather')} · ${WX.name}`;
+  $('wx-icon').innerHTML = WX_SVG[wxIconKey(c.weather_code, c.is_day)];
+  $('wx-temp').textContent = `${Math.round(c.temperature_2m)}°`;
+  $('wx-desc').textContent = now.text;
+  $('wx-meta').innerHTML =
+    `<div><span>${t('feels')}</span> ${Math.round(c.apparent_temperature)}°</div>` +
+    `<div><span>${t('humidity')}</span> ${c.relative_humidity_2m}%</div>` +
+    `<div><span>${t('minmax')}</span> ${Math.round(dy.temperature_2m_min[0])}° / ${Math.round(dy.temperature_2m_max[0])}°</div>` +
+    `<div><span>${t('wind')}</span> ${Math.round(c.wind_speed_10m)} km/h</div>`;
+  $('wx-sun').innerHTML = `${WX_SVG.sunrise}${t('sunrise')} ${dy.sunrise[0].slice(11, 16)} &nbsp;\u00B7&nbsp; ${WX_SVG.sunset}${t('sunset')} ${dy.sunset[0].slice(11, 16)}`;
+  let days = '';
+  for (let i = 1; i < Math.min(6, dy.time.length); i++) {
+    const dt = new Date(dy.time[i] + 'T12:00');
+    const name = cap(dt.toLocaleDateString(t('locale'), { weekday: 'short' }).replace('.', ''));
+    const pr = dy.precipitation_probability_max ? dy.precipitation_probability_max[i] : null;
+    days += `<div><b>${name}</b><i>${WX_SVG[wxIconKey(dy.weather_code[i], 1)]}</i>${Math.round(dy.temperature_2m_max[i])}° <small>${Math.round(dy.temperature_2m_min[i])}°</small>`
+      + (pr != null ? `<br><small class="drop">${WX_SVG.drop}${pr}%</small>` : '') + '</div>';
+  }
+  $('wx-days').innerHTML = days;
+  $('wx-msg').classList.add('off');
+  $('wx-body').classList.remove('off');
+  clearTimeout(wxTimer); wxTimer = setTimeout(loadWeather, 15 * 60000);
+}
+
+/* ---------- Musica (integrazione multimediale di Wallpaper Engine) ---------- */
+const MU = { state: 0, pos: 0, dur: 0, at: 0, title: '', colors: null };
+const MI = window.wallpaperMediaIntegration || { PLAYBACK_STOPPED: 0, PLAYBACK_PLAYING: 1, PLAYBACK_PAUSED: 2 };
+function musicIdle() { return !MU.title || MU.state === MI.PLAYBACK_STOPPED; }
+function updateMusic() {
+  $('c-music').classList.toggle('idle', S.musicHideIdle && musicIdle());
+  $('mu-title').textContent = MU.title || t('no_track');
+  setTxt($('mu-state'), '');
+  const eq = $('mu-eq');
+  const playing = MU.state === MI.PLAYBACK_PLAYING;
+  if (eq) eq.classList.toggle('paused', !playing);
+  const ico = $('mu-toggle-ico');
+  if (ico) ico.innerHTML = playing ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
+  applyAccents();
+  updateGroups();
+}
+if (window.wallpaperRegisterMediaPropertiesListener) {
+  window.wallpaperRegisterMediaPropertiesListener(e => {
+    MU.title = e.title || '';
+    $('mu-artist').textContent = e.artist || e.albumArtist || '';
+    $('mu-album').textContent = e.albumTitle || '';
+    updateMusic();
+  });
+  window.wallpaperRegisterMediaThumbnailListener(e => {
+    const art = e.thumbnail || '';
+    $('mu-cover').style.backgroundImage = art ? `url("${art}")` : '';
+    $('mu-cover').classList.toggle('has-art', !!art);
+    MU.colors = art ? e : null;
+    applyAccents();
+  });
+  window.wallpaperRegisterMediaPlaybackListener(e => { MU.state = e.state; MU.at = performance.now(); updateMusic(); });
+  if (window.wallpaperRegisterMediaTimelineListener) {
+    window.wallpaperRegisterMediaTimelineListener(e => { MU.pos = e.position; MU.dur = e.duration; MU.at = performance.now(); });
+  }
+} else if (!DEMO) {
+  $('mu-album').dataset.i18n = 'only_we';
+}
+let muSeeking = false;
+function setSeekVisual(ratio) {
+  const r = Math.max(0, Math.min(1, ratio));
+  $('mu-prog').style.transform = `scaleX(${r.toFixed(4)})`;
+  const th = $('mu-thumb');
+  if (th) th.style.left = (r * 100).toFixed(2) + '%';
+}
+function updateMusicProgress() {
+  if (muSeeking) return;
+  if (!MU.dur) { setSeekVisual(0); setTxt($('mu-pos'), ''); setTxt($('mu-dur'), ''); return; }
+  const pos = Math.min(MU.dur, MU.pos + (MU.state === MI.PLAYBACK_PLAYING ? (performance.now() - MU.at) / 1000 : 0));
+  setSeekVisual(pos / MU.dur);
+  setTxt($('mu-pos'), mmss(pos));
+  setTxt($('mu-dur'), mmss(MU.dur));
+}
+
+/* ---------- Colori ---------- */
+const toRgb = v => 'rgb(' + v.split(' ').map(c => Math.round(parseFloat(c) * 255)).join(',') + ')';
+function withAlpha(color, a) {
+  // accetta "rgb(r,g,b)" o "#rrggbb"
+  let r, g, b;
+  const m = color.match(/\d+(\.\d+)?/g);
+  if (color[0] === '#') { const h = color.slice(1); [r, g, b] = [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); }
+  else if (m) [r, g, b] = m;
+  return `rgba(${r},${g},${b},${a})`;
+}
+function applyAccents() {
+  let a1 = toRgb(S.accent), a2 = toRgb(S.accent2);
+  if (S.musicColors && MU.colors && !musicIdle()) {
+    a1 = MU.colors.primaryColor || a1;
+    a2 = MU.colors.secondaryColor || a2;
+  }
+  root.setProperty('--accent', a1); root.setProperty('--accent2', a2);
+  root.setProperty('--glow1', withAlpha(a1, .22)); root.setProperty('--glow2', withAlpha(a2, .2));
+  $('g1').setAttribute('stop-color', a1); $('g2').setAttribute('stop-color', a2);
+}
+
+/* ---------- Barre audio ---------- */
+const audio = { cur: new Float32Array(64), target: new Float32Array(64), active: false };
+if (window.wallpaperRegisterAudioListener) {
+  window.wallpaperRegisterAudioListener(a => {
+    const g = S.audioGain;
+    for (let i = 0; i < 64; i++) {
+      const v = (a[i] + a[i + 64]) * 0.5 * g;
+      audio.target[i] = v > 1 ? 1 : v;
+    }
+    audio.active = true;
+  });
+}
+let audioCleared = true;
+function drawAudio() {
+  if (!S.audio || !audio.active) {
+    if (!audioCleared) {
+      const cv = $('audio'), ctx = cv.getContext('2d');
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      audioCleared = true;
+    }
+    return;
+  }
+  audioCleared = false;
+  const cv = $('audio'), dpr = Math.min(devicePixelRatio || 1, 1.5);
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const grad = ctx.createLinearGradient(0, h, 0, 0);
+  grad.addColorStop(0, css('--accent'));
+  grad.addColorStop(1, 'transparent');
+  ctx.fillStyle = grad;
+  ctx.globalAlpha = .55;
+  const n = 64, bw = w / (n * 2);
+  let energy = 0;
+  for (let i = 0; i < n; i++) {
+    const tgt = audio.target[i]; audio.cur[i] += (tgt - audio.cur[i]) * (tgt > audio.cur[i] ? .42 : .18);
+    const bh = audio.cur[i] * h;
+    if (bh > 0.5) {
+      energy = 1;
+      ctx.fillRect(w / 2 + i * bw + 1, h - bh, bw - 2, bh);
+      ctx.fillRect(w / 2 - (i + 1) * bw + 1, h - bh, bw - 2, bh);
+    }
+  }
+  if (!energy) audio.active = false;
+}
+let lastMuTick = 0;
+function frame(now) {
+  drawAudio();
+  if (!$('w-analog').classList.contains('off')) updateAnalog();
+  if (MU.state === MI.PLAYBACK_PLAYING && MU.dur && now - lastMuTick >= 250) {
+    lastMuTick = now;
+    updateMusicProgress();
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Visibilità ---------- */
+// proprietà "mostra/nascondi" -> elemento della pagina
+const VISIBILITY = {
+  showgreeting: 'greet', showdate: 'date', showlivedot: 'live-dot',
+  showweather: 'c-weather', showforecast: 'wx-days', showsun: 'wx-sun', showmusic: 'c-music',
+  showcpu: 'w-cpu', showram: 'w-ram', showgpu: 'w-gpu',
+  showtemps: 's-temps', showfreq: 's-freq', showvram: 's-vram', showcores: 's-cores', showfans: 's-fans',
+  showdisks: 'c-disks', shownetwork: 'c-net', showping: 'ping-row', showtop: 'c-top',
+  showhost: 'r-host', showos: 'r-os', showcpuname: 'r-cpu', showgpuname: 'r-gpu',
+  showres: 'r-res', showuptime: 'r-up', showwarning: 'offline'
+};
+const shown = id => { const c = $(id).classList; return !c.contains('off') && !c.contains('idle'); };
+function updateGroups() {
+  const analog = S.clock && S.clockStyle !== 'digital', digital = S.clock && S.clockStyle !== 'analog';
+  $('w-analog').classList.toggle('off', !analog);
+  $('timebox').classList.toggle('off', !digital);
+  $('clockrow').classList.toggle('both', analog && digital);
+  $('clockrow').classList.toggle('off', !analog && !digital);
+  $('c-perf').classList.toggle('off', !['w-cpu', 'w-ram', 'w-gpu'].some(shown));
+  $('c-sensors').classList.toggle('off', !S.sensors || !['s-temps', 's-freq', 's-vram', 's-cores', 's-fans'].some(shown));
+  $('c-sys').classList.toggle('off', !S.sys || !['r-host', 'r-os', 'r-cpu', 'r-gpu', 'r-res', 'r-up'].some(shown));
+  $('top-cpu-col').classList.toggle('off', S.topType === 'ram');
+  $('top-ram-col').classList.toggle('off', S.topType === 'cpu');
+  $('row-a').classList.toggle('off', !['c-weather', 'c-music'].some(shown));
+  $('row-b').classList.toggle('off', !['c-disks', 'c-net'].some(shown));
+  $('row-c').classList.toggle('off', !['c-top', 'c-sys'].some(shown));
+  autoFit();
+  drawSpark();
+}
+
+// rimpicciolisce tutto quanto basta perché i widget stiano nello schermo
+function autoFit() {
+  if (document.hidden) return;
+  if (matchMedia('(orientation: landscape) and (min-width: 960px)').matches) { root.setProperty('--fit', 1); return; }
+  // con la disposizione fissata le dimensioni restano quelle del momento del fissaggio
+  if (layout.pinned) { root.setProperty('--fit', layout.fit || 1); return; }
+  root.setProperty('--fit', 1);
+  if (!S.autoFit) return;
+  const main = document.querySelector('main');
+  for (let i = 0; i < 3; i++) {
+    const kids = [...main.children].filter(k => k.offsetHeight);
+    if (!kids.length) return;
+    const top = kids[0].offsetTop, last = kids[kids.length - 1];
+    const h = last.offsetTop + last.offsetHeight - top;
+    const avail = innerHeight * .96;
+    if (h <= avail) return;
+    const fit = parseFloat(css('--fit')) * avail / h;
+    root.setProperty('--fit', fit.toFixed(4));
+  }
+}
+
+/* ---------- Proprietà utente (Wallpaper Engine) ---------- */
+const FONTS = {
+  geist: 'var(--font-geist)',
+  segoe: '"Segoe UI Variable Display", "Segoe UI", sans-serif',
+  bahn: 'Bahnschrift, "Segoe UI", sans-serif',
+  cascadia: '"Cascadia Code", Consolas, monospace',
+  consolas: 'Consolas, monospace',
+  georgia: 'Georgia, serif'
+};
+// immagine scelta dall'utente, altrimenti la Via Lattea generata a 1080x1920 (mostrata 1:1)
+const VIDEO_EXT = /\.(mp4|webm|mov|m4v|ogv|ogg)$/i;
+let curVideoSrc = '';
+function toFileUrl(raw) {
+  if (!raw) return '';
+  if (/^(https?|file|data):/i.test(raw)) return raw;
+  return 'file:///' + encodeURI(raw.replace(/\\/g, '/')).replace(/#/g, '%23').replace(/\?/g, '%3F');
+}
+function updateBackground() {
+  const vid = $('bg-video');
+  const bg = $('bg');
+  const raw = S.bgImage ? S.bgImage.trim() : '';
+  if (raw && VIDEO_EXT.test(raw)) {
+    const src = toFileUrl(raw);
+    bg.style.backgroundImage = '';
+    if (curVideoSrc !== src) {
+      curVideoSrc = src;
+      vid.src = src;
+      vid.load();
+    }
+    vid.classList.add('active');
+    vid.play().catch(() => {});
+    $('dim').style.opacity = css('--dim');
+    return;
+  }
+  if (curVideoSrc) {
+    vid.pause();
+    vid.removeAttribute('src');
+    vid.load();
+    vid.classList.remove('active');
+    curVideoSrc = '';
+  }
+  const src = raw ? toFileUrl(raw) : '';
+  bg.style.backgroundImage = src ? `url("${src}")` : '';
+  $('dim').style.opacity = src ? css('--dim') : 0;
+}
+let cityTimer = null;
+window.wallpaperPropertyListener = {
+  applyUserProperties(p) {
+    for (const k in VISIBILITY) if (p[k]) $(VISIBILITY[k]).classList.toggle('off', !p[k].value);
+    const set = (key, prop, fn = v => v) => { if (p[key]) S[prop] = fn(p[key].value); };
+    set('use24h', 'h24'); set('showseconds', 'secs'); set('showaudio', 'audio');
+    if (p.audiogain) S.audioGain = Math.max(0.2, Number(p.audiogain.value) / 100);
+    if (p.audioheight) { S.audioHeight = Number(p.audioheight.value); root.setProperty('--audio-h', S.audioHeight + 'vh'); }
+    set('showsysinfo', 'sys'); set('showyear', 'year'); set('showweek', 'week'); set('showdayofyear', 'doy');
+    set('showname', 'showName'); set('customname', 'customName', v => (v || '').trim());
+    set('showclock', 'clock'); set('clockstyle', 'clockStyle');
+    set('showsensors', 'sensors'); set('sensorshideidle', 'sensorsHideIdle'); set('fansactive', 'fansActive');
+    set('showdiskio', 'diskIO'); set('showdisktemp', 'diskTemp');
+    set('toptype', 'topType'); set('topcount', 'topCount', Number);
+    set('musichideidle', 'musicHideIdle'); set('musiccolors', 'musicColors');
+    set('nightdim', 'night'); set('nightfrom', 'nightFrom', Number); set('nightto', 'nightTo', Number); set('nightlevel', 'nightLevel', Number);
+    set('accentcolor', 'accent'); set('accentcolor2', 'accent2');
+    set('snapgrid', 'snap'); set('autofit', 'autoFit');
+    if (p.gridsize) { S.grid = Number(p.gridsize.value); root.setProperty('--grid', S.grid + 'px'); }
+    if (p.editmode) setEditMode(p.editmode.value);
+    if (p.filmgrain) { S.filmGrain = p.filmgrain.value; document.body.classList.toggle('no-grain', !S.filmGrain); }
+    if (p.kineticintro) {
+      S.kineticIntro = p.kineticintro.value;
+      if (window.EditorialTheme) {
+        if (S.kineticIntro) window.EditorialTheme.replayKinetic(document.body);
+        else window.EditorialTheme.showAllImmediate(document.body);
+      }
+    }
+    document.body.classList.toggle('snapping', S.snap);
+
+    if (p.analognumbers) { S.analogNumbers = p.analognumbers.value; buildAnalog(); }
+    if (p.theme) document.documentElement.dataset.theme = p.theme.value;
+    if (p.layoutpreset) { document.documentElement.dataset.layout = p.layoutpreset.value || 'bento'; if (layout && layout.pinned) { layout = { pinned: false, fit: 1, w: {}, def: {} }; saveLayout(); draggables().forEach(applyPos); } setTimeout(() => { drawSpark(); }, 60); }
+    if (p.language) setLanguage(p.language.value);
+    if (p.font) document.body.style.fontFamily = FONTS[p.font.value] || '';
+    if (p.uiscale) root.setProperty('--scale', p.uiscale.value / 100);
+    if (p.cardopacity) root.setProperty('--card-op', p.cardopacity.value / 100);
+    if (p.backgroundimage) S.bgImage = p.backgroundimage.value || '';
+    if (p.showsky) S.sky = p.showsky.value;
+    if (p.backgrounddim) root.setProperty('--dim', p.backgrounddim.value / 100);
+    if (p.backgroundimage || p.backgrounddim || p.showsky) updateBackground();
+    if (p.weathercity) {
+      // il campo di testo invia un evento per ogni tasto: aspetta che l'utente finisca di scrivere
+      S.weatherCity = (p.weathercity.value || '').trim();
+      clearTimeout(cityTimer); cityTimer = setTimeout(loadWeather, 1200);
+    }
+    if (p.accentcolor || p.accentcolor2 || p.musiccolors) applyAccents();
+    if (p.musichideidle) updateMusic();
+    if (p.sensorshideidle && last) renderSensors(last.hw);
+    else if (p.sensorshideidle && !last) $('c-sensors').classList.toggle('idle', S.sensorsHideIdle);
+    tickGreeting(); tickDate(new Date()); updateNight();
+    renderDisks(); renderTop(); if (last) renderSensors(last.hw);
+    updateGroups();
+  }
+};
+
+/* ---------- Widget spostabili e ridimensionabili ---------- */
+// Al primo spostamento tutta la disposizione viene "fissata": ogni widget riceve una posizione
+// assoluta sullo schermo (in frazioni, così vale a qualsiasi risoluzione). Da quel momento un widget
+// che cambia altezza o viene nascosto non sposta più gli altri.
+const LAYOUT_KEY = 'vsc-layout-v2';
+var layout = { pinned: false, fit: 1, w: {}, def: {} };
+try { Object.assign(layout, JSON.parse(localStorage.getItem(LAYOUT_KEY)) || {}); } catch (e) {}
+try { localStorage.removeItem('vsc-positions'); } catch (e) {}   // formato vecchio, non più valido
+const saveLayout = () => { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout)); } catch (e) {} };
+const draggables = () => document.querySelectorAll('[data-drag]');
+const keyOf = el => el.dataset.drag;
+const getP = el => layout.w[keyOf(el)] || null;
+
+function applyPos(el) {
+  const p = getP(el);
+  el.classList.toggle('pinned', !!p);
+  if (!p) { el.style.left = el.style.top = el.style.width = el.style.transform = ''; return; }
+  el.style.left = (p.x * innerWidth).toFixed(1) + 'px';
+  el.style.top = (p.y * innerHeight).toFixed(1) + 'px';
+  // i riquadri mantengono la larghezza; i testi (saluto, orologio, data) si adattano al contenuto
+  el.style.width = el.classList.contains('card') ? (p.w * innerWidth).toFixed(1) + 'px' : '';
+  el.style.transform = p.s && p.s !== 1 ? `scale(${p.s})` : '';
+}
+function pinAll() {
+  if (layout.pinned) return;
+  layout.fit = parseFloat(css('--fit')) || 1;
+  const snap = {};
+  draggables().forEach(el => {
+    if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return;   // widget nascosto
+    const r = el.getBoundingClientRect();
+    snap[keyOf(el)] = { x: r.left / innerWidth, y: r.top / innerHeight, w: r.width / innerWidth, s: 1 };
+  });
+  layout.w = snap;
+  layout.def = JSON.parse(JSON.stringify(snap));
+  layout.pinned = true;
+  draggables().forEach(applyPos);
+  saveLayout();
+}
+function ensurePinned(el) {
+  pinAll();
+  // widget che era nascosto al momento del fissaggio: lo fissa dove si trova adesso
+  if (!getP(el)) {
+    const r = el.getBoundingClientRect();
+    layout.w[keyOf(el)] = { x: r.left / innerWidth, y: r.top / innerHeight, w: r.width / innerWidth, s: 1 };
+    layout.def[keyOf(el)] = Object.assign({}, layout.w[keyOf(el)]);
+    applyPos(el);
+  }
+}
+function resetOne(el) {
+  const d = layout.def[keyOf(el)];
+  if (!d) return;
+  layout.w[keyOf(el)] = Object.assign({}, d);
+  applyPos(el); saveLayout(); select(el);
+}
+function setEditMode(on) {
+  S.edit = on;
+  document.body.classList.toggle('editing', on);
+  if (!on) select(null);
+}
+let sel = null;
+function select(el) {
+  document.querySelectorAll('[data-drag].selected').forEach(x => x.classList.remove('selected'));
+  sel = el;
+  if (el) el.classList.add('selected');
+  $('selname').textContent = el ? el.dataset.label : t('none');
+  $('sz-val').textContent = el ? Math.round(((getP(el) || {}).s || 1) * 100) + '%' : '–';
+}
+function resize(delta) {
+  if (!sel) return;
+  ensurePinned(sel);
+  const p = getP(sel);
+  p.s = Math.min(3, Math.max(.4, Math.round(((p.s || 1) + delta) * 20) / 20));
+  applyPos(sel); saveLayout(); select(sel);
+}
+
+let drag = null;
+addEventListener('mousedown', e => {
+  if (!S.edit || e.button !== 0 || e.target.closest('#editbar')) return;
+  const el = e.target.closest('[data-drag]');
+  select(el);
+  if (!el) return;
+  ensurePinned(el);
+  const p = getP(el);
+  drag = { el, p, sx: e.clientX, sy: e.clientY, x0: p.x * innerWidth, y0: p.y * innerHeight };
+  e.preventDefault();
+});
+addEventListener('mousemove', e => {
+  if (!drag) return;
+  let x = drag.x0 + e.clientX - drag.sx, y = drag.y0 + e.clientY - drag.sy;
+  if (S.snap) { const g = S.grid; x = Math.round(x / g) * g; y = Math.round(y / g) * g; }
+  drag.p.x = x / innerWidth; drag.p.y = y / innerHeight;
+  applyPos(drag.el);
+});
+addEventListener('mouseup', () => { if (drag) { drag = null; saveLayout(); } });
+addEventListener('wheel', e => {
+  if (!S.edit) return;
+  const el = e.target.closest('[data-drag]');
+  if (!el) return;
+  e.preventDefault();
+  if (sel !== el) select(el);
+  resize(e.deltaY < 0 ? .05 : -.05);
+}, { passive: false });
+addEventListener('dblclick', e => {
+  if (!S.edit) return;
+  const el = e.target.closest('[data-drag]');
+  if (el) resetOne(el);
+});
+$('sz-minus').addEventListener('click', () => resize(-.05));
+$('sz-plus').addEventListener('click', () => resize(.05));
+$('sel-reset').addEventListener('click', () => { if (sel) resetOne(sel); });
+$('resetall').addEventListener('click', () => {
+  // torna alla disposizione automatica
+  layout = { pinned: false, fit: 1, w: {}, def: {} };
+  saveLayout(); draggables().forEach(applyPos); autoFit(); select(sel);
+});
+
+/* ---------- Lingua scelta nel pannello ---------- */
+function setLanguage(v) {
+  LANG = v === 'tr' || v === 'it' || v === 'en' ? v : 'en';
+  applyI18n();
+  select(sel);
+  tickGreeting(); tickDate(new Date());
+  if (last) apply(Object.assign({}, last, { ts: Date.now() }));
+  if (lastWeather) renderWeather(lastWeather); else if (!S.weatherCity) loadWeather();
+  updateMusic();
+}
+
+/* ---------- Modalità dimostrativa (?demo): dati finti, usata per l'anteprima del Workshop ---------- */
+function demoStats() {
+  const w = (a, b) => a + Math.random() * (b - a);
+  return {
+    ts: Date.now(), host: 'LOCAL-PC', name: '', os: 'Windows 11 Pro', cpuName: 'AMD Ryzen 7 7800X3D',
+    gpuName: 'NVIDIA GeForce RTX 4070', cores: 16, cpu: w(14, 22), gpu: w(30, 40),
+    ramTot: 32 * 1024 ** 3, ramUsed: 13.6 * 1024 ** 3, uptime: 3 * 3600 + 25 * 60,
+    disks: [
+      { n: 'C:', l: '', t: 1000e9, f: 412e9, r: w(1e6, 6e6), w: w(2e5, 2e6), temp: 44 },
+      { n: 'D:', l: 'Games', t: 2000e9, f: 845e9, r: 0, w: 0, temp: 37 }
+    ],
+    down: w(2e5, 9e5), up: w(4e4, 2e5), ping: 18, pingHost: '1.1.1.1',
+    topCpu: [['Game', 6.2], ['Browser', 3.1], ['Discord', 1.2], ['Spotify', 0.8], ['Explorer', 0.4]].map(([n, v]) => ({ n, v })),
+    topRam: [['Browser', 3.1e9], ['Game', 2.6e9], ['Discord', 6.4e8], ['Spotify', 4.1e8], ['Explorer', 2.2e8]].map(([n, v]) => ({ n, v })),
+    hw: {
+      cpuTemp: 58, cpuClock: 4950, cpuPower: 61, gpuTemp: 54, gpuHot: 66, gpuClock: 2475, gpuMemClock: 10501,
+      gpuPower: 118, vramUsed: 3480, vramTot: 12282, ramTemp: 41,
+      cores: [22, 15, 31, 12, 18, 9, 26, 14].map((l, i) => ({ n: i + 1, l, t: 52 + (i * 7) % 9 })),
+      fans: [{ n: 'GPU', rpm: 1240, gpu: true }, { n: '1', rpm: 980 }, { n: '2', rpm: 1310 }]
+    }
+  };
+}
+function demoWeather() {
+  const days = [...Array(6)].map((_, i) => new Date(Date.now() + i * 864e5).toISOString().slice(0, 10));
+  return {
+    current: { temperature_2m: 14, apparent_temperature: 13, relative_humidity_2m: 62, weather_code: 1, wind_speed_10m: 8, is_day: 1 },
+    daily: {
+      time: days, weather_code: [1, 2, 3, 61, 1, 0],
+      temperature_2m_max: [17, 18, 15, 12, 16, 19], temperature_2m_min: [7, 8, 9, 7, 6, 8],
+      sunrise: days.map(d => d + 'T07:21'), sunset: days.map(d => d + 'T18:44'),
+      precipitation_probability_max: [5, 10, 35, 80, 15, 0]
+    }
+  };
+}
+if (DEMO) {
+  MU.title = 'Starlight'; MU.state = MI.PLAYBACK_PLAYING; MU.pos = 83; MU.dur = 241; MU.at = performance.now();
+  $('mu-artist').textContent = 'Night Drive'; $('mu-album').textContent = 'Midnight Roads';
+}
+
+/* ---------- Avvio ---------- */
+applyI18n();
+select(null);
+buildAnalog();
+applyAccents();
+updateBackground();
+draggables().forEach(applyPos);
+tick();
+showRes();
+setOnline(false);
+loadStats();
+setInterval(loadStats, 800);
+loadWeather();
+updateMusic();
+requestAnimationFrame(frame);
+addEventListener('resize', () => { showRes(); autoFit(); drawSpark(); draggables().forEach(applyPos); });
+// il contenuto cambia altezza quando arrivano i dati: ricontrolla ogni tanto
+setInterval(autoFit, 5000);
+
+// in modalità dimostrativa le opzioni si possono passare nell'indirizzo, es. ?demo&theme=light&clockstyle=both
+if (DEMO) {
+  const props = {};
+  for (const [k, v] of new URLSearchParams(location.search)) {
+    if (k === 'demo') continue;
+    props[k] = { value: v === 'true' ? true : v === 'false' ? false : (v !== '' && !isNaN(v) ? Number(v) : v) };
+  }
+  if (Object.keys(props).length) window.wallpaperPropertyListener.applyUserProperties(props);
+}
+if (window.EditorialTheme) {
+  window.EditorialTheme.initAll(document.body, { kinetic: S.kineticIntro });
+}
+</script>
+</body>
+</html>
+
