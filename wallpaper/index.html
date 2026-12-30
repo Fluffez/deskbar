@@ -1504,6 +1504,39 @@ async function loadStats() {
   bar.addEventListener('pointercancel', finishSeek);
 })();
 
+
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('#offline a, .hw-msg a');
+  if (!a) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const url = a.href || 'https://github.com/Fluffez/deskbar/releases/latest';
+  const orig = a.dataset.origText || a.textContent;
+  a.dataset.origText = orig;
+  const done = () => {
+    a.textContent = LANG === 'tr' ? 'Kopyaland\u0131!' : LANG === 'it' ? 'Copiato!' : 'Copied!';
+    clearTimeout(a._cpT);
+    a._cpT = setTimeout(() => { a.textContent = orig; }, 1600);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done).catch(() => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = url; ta.style.cssText = 'position:fixed;opacity:0;left:-9999px';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+        document.body.removeChild(ta); done();
+      } catch {}
+    });
+  } else {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = url; ta.style.cssText = 'position:fixed;opacity:0;left:-9999px';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta); done();
+    } catch {}
+  }
+});
+
 function showRes() {
   $('i-res').textContent = DEMO ? '1080 × 1920' : `${Math.round(screen.width * devicePixelRatio)} × ${Math.round(screen.height * devicePixelRatio)}`;
 }
