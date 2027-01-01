@@ -6,7 +6,7 @@
 <title>Deskbar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Pixelify+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="theme.css">
 <style>
   :root {
@@ -856,6 +856,18 @@
 
 
   .mu-src { font-size: 10.5px; color: #71717a; font-weight: 400; margin-left: 6px; white-space: nowrap; }
+
+  body[data-font="minecraft"],
+  html[data-theme="editorial"] body[data-font="minecraft"] {
+    font-family: "Pixelify Sans", monospace !important;
+    letter-spacing: 0.01em;
+  }
+  body[data-font="minecraft"] .time,
+  body[data-font="minecraft"] .time small {
+    font-family: "Pixelify Sans", monospace !important;
+    letter-spacing: 0.02em;
+  }
+
 </style>
 </head>
 <body>
@@ -1955,6 +1967,7 @@ function autoFit() {
 /* ---------- Proprietà utente (Wallpaper Engine) ---------- */
 const FONTS = {
   geist: 'var(--font-geist)',
+  minecraft: '"Pixelify Sans", "Geist", monospace',
   segoe: '"Segoe UI Variable Display", "Segoe UI", sans-serif',
   bahn: 'Bahnschrift, "Segoe UI", sans-serif',
   cascadia: '"Cascadia Code", Consolas, monospace',
@@ -2052,7 +2065,7 @@ window.wallpaperPropertyListener = {
     if (p.theme) document.documentElement.dataset.theme = p.theme.value;
     if (p.layoutpreset) { document.documentElement.dataset.layout = p.layoutpreset.value || 'bento'; if (layout && layout.pinned) { layout = { pinned: false, fit: 1, w: {}, def: {} }; saveLayout(); draggables().forEach(applyPos); } setTimeout(() => { drawSpark(); }, 60); }
     if (p.language) setLanguage(p.language.value);
-    if (p.font) document.body.style.fontFamily = FONTS[p.font.value] || '';
+    if (p.font) { const fv = p.font.value || 'geist'; document.body.dataset.font = fv; document.documentElement.style.setProperty('--font-active', FONTS[fv] || FONTS.geist); document.body.style.fontFamily = FONTS[fv] || ''; }
     if (p.uiscale) root.setProperty('--scale', p.uiscale.value / 100);
     if (p.cardopacity) root.setProperty('--card-op', p.cardopacity.value / 100);
     if (p.backgroundimage) S.bgImage = p.backgroundimage.value || '';
