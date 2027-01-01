@@ -854,6 +854,8 @@
   }
   #offline a:hover, .hw-msg a:hover { color: #ffffff; }
 
+
+  .mu-src { font-size: 10.5px; color: #71717a; font-weight: 400; margin-left: 6px; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -894,7 +896,7 @@
     </section>
 
     <section class="card" id="c-music" data-drag="music" data-i18n-label="w_music">
-      <h2 id="mu-head" data-hue="mono"><span class="h2-txt" data-i18n="now_playing"></span><span class="eq-bars paused" id="mu-eq" aria-hidden="true"><i class="eq-bar"></i><i class="eq-bar"></i><i class="eq-bar"></i></span><span class="ki divider-ki"></span></h2>
+      <h2 id="mu-head" data-hue="mono"><span class="h2-txt" data-i18n="now_playing"></span><span class="eq-bars paused" id="mu-eq" aria-hidden="true"><i class="eq-bar"></i><i class="eq-bar"></i><i class="eq-bar"></i></span><span class="ki divider-ki"></span><span class="mu-src" id="mu-src" data-no-kc></span></h2>
       <div class="mu" data-no-kc>
         <div class="mu-cover" id="mu-cover">♪</div>
         <div class="mu-info">
@@ -1424,6 +1426,19 @@ function renderTop() {
 // i dati arrivano dall'helper, un piccolo server raggiungibile solo da questo PC
 const HELPER_URL = 'http://127.0.0.1:47811/stats';
 
+function prettyMediaApp(app) {
+  const s = String(app || '');
+  if (!s) return '';
+  if (/spotify/i.test(s)) return 'Spotify';
+  if (/chrome/i.test(s)) return 'Chrome';
+  if (/msedge|edge/i.test(s)) return 'Edge';
+  if (/firefox/i.test(s)) return 'Firefox';
+  if (/\bzen\b/i.test(s)) return 'Zen';
+  if (/brave/i.test(s)) return 'Brave';
+  if (/opera/i.test(s)) return 'Opera';
+  if (/vlc/i.test(s)) return 'VLC';
+  return s.replace(/\.exe$/i, '').split(/[!.\\/]/).pop().slice(0, 14);
+}
 let mediaHelperOk = false;
 let mediaBusy = false;
 let lastWeApp = '';
@@ -1432,14 +1447,14 @@ async function pollMediaState() {
   if (DEMO || document.hidden || mediaBusy) return;
   mediaBusy = true;
   try {
-    const r = await fetch(`http://127.0.0.1:47811/media-state?spotify=${S.spotifyOnly ? 1 : 0}`, { cache: 'no-store' });
+    const r = await fetch(`http://127.0.0.1:47811/media-state?mode=${S.mediaSource || 'auto'}`, { cache: 'no-store' });
     const d = await r.json();
     if (d && d.ok) {
       mediaHelperOk = true;
       if (!d.active) {
         if (S.spotifyOnly) {
           MU.title = ''; MU.state = MI.PLAYBACK_STOPPED; MU.pos = 0; MU.dur = 0;
-          setTxt($('mu-artist'), ''); setTxt($('mu-album'), '');
+          setTxt($('mu-artist'), ''); setTxt($('mu-album'), ''); setTxt($('mu-src'), '');
           if (curArtKey) {
             curArtKey = '';
             $('mu-cover').style.backgroundImage = '';
@@ -1457,13 +1472,14 @@ async function pollMediaState() {
           MU.dur = Number(d.dur) || 0;
           MU.at = performance.now();
         }
+        setTxt($('mu-src'), prettyMediaApp(d.app));
         setTxt($('mu-artist'), d.artist || '');
         setTxt($('mu-album'), d.album || '');
         const newArtKey = d.artKey || '';
         if (newArtKey !== curArtKey) {
           curArtKey = newArtKey;
           if (newArtKey) {
-            const artUrl = `http://127.0.0.1:47811/media-art?spotify=${S.spotifyOnly ? 1 : 0}&k=${encodeURIComponent(newArtKey)}`;
+            const artUrl = `http://127.0.0.1:47811/media-art?mode=${S.mediaSource || 'auto'}&k=${encodeURIComponent(newArtKey)}`;
             const img = new Image();
             img.onload = () => {
               if (curArtKey === newArtKey) {
@@ -1475,6 +1491,7 @@ async function pollMediaState() {
               if (curArtKey === newArtKey) {
                 $('mu-cover').style.backgroundImage = '';
                 $('mu-cover').classList.remove('has-art');
+                setTimeout(() => { if (curArtKey === newArtKey) curArtKey = ''; }, 1800);
               }
             };
             img.src = artUrl;
@@ -1497,7 +1514,7 @@ setInterval(pollMediaState, 300);
 
 function sendMedia(action) {
   if (DEMO) return;
-  fetch(`http://127.0.0.1:47811/media?action=${action}&spotify=${S.spotifyOnly ? 1 : 0}`, { cache: 'no-store' }).then(() => setTimeout(pollMediaState, 120)).catch(() => {});
+  fetch(`http://127.0.0.1:47811/media?action=${action}&mode=${S.mediaSource || 'auto'}`, { cache: 'no-store' }).then(() => setTimeout(pollMediaState, 120)).catch(() => {});
 }
 ['mu-prev', 'mu-toggle', 'mu-next'].forEach((id, i) => {
   const act = ['prev', 'playpause', 'next'][i];
@@ -1544,7 +1561,7 @@ async function loadStats() {
     MU.pos = sec;
     MU.at = performance.now();
     lastSentRatio = ratio;
-    fetch(`http://127.0.0.1:47811/seek?sec=${sec.toFixed(2)}&spotify=${S.spotifyOnly ? 1 : 0}`, { cache: 'no-store' }).catch(() => {});
+    fetch(`http://127.0.0.1:47811/seek?sec=${sec.toFixed(2)}&mode=${S.mediaSource || 'auto'}`, { cache: 'no-store' }).catch(() => {});
   };
   bar.addEventListener('pointerdown', e => {
     if (S.edit || !MU.dur || DEMO) return;
