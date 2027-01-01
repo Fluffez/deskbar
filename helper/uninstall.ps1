@@ -1,4 +1,4 @@
-# Deskbar - Uninstaller (removes helper, startup shortcut & LHM scheduled task)
+# Deskbar - Uninstaller (removes helper, startup shortcut & scheduled tasks)
 
 $target = Join-Path $env:LOCALAPPDATA 'VerticalSystemClock'
 $startup = [Environment]::GetFolderPath('Startup')
@@ -17,5 +17,6 @@ foreach ($name in @('Deskbar helper.lnk', 'Vertical System Clock helper.lnk')) {
 
 if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue }
 try { $null = & schtasks.exe /Delete /TN 'Deskbar_LibreHardwareMonitor' /F 2>&1 } catch {}
+try { $null = & schtasks.exe /Delete /TN 'Deskbar_Helper' /F 2>&1 } catch {}
 
 Write-Host 'Deskbar helper removed.' -ForegroundColor Green
