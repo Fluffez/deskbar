@@ -128,7 +128,8 @@
                                                        "ui_vsc_mediasource":  "Media source priority",
                                                        "ui_vsc_mediasource_auto":  "Spotify first (fallback: YT / browser)",
                                                        "ui_vsc_mediasource_spotify":  "Spotify only",
-                                                       "ui_vsc_mediasource_all":  "Any playing app"
+                                                       "ui_vsc_mediasource_all":  "Any playing app",
+                                                       "ui_vsc_font_minecraft":  "Minecraft (pixel)"
                                                    },
                                          "it-it":  {
                                                        "user_sec_appearance":  "━━ APPEARANCE ━━",
@@ -254,7 +255,8 @@
                                                        "ui_vsc_mediasource":  "Media source priority",
                                                        "ui_vsc_mediasource_auto":  "Spotify first (fallback: YT / browser)",
                                                        "ui_vsc_mediasource_spotify":  "Spotify only",
-                                                       "ui_vsc_mediasource_all":  "Any playing app"
+                                                       "ui_vsc_mediasource_all":  "Any playing app",
+                                                       "ui_vsc_font_minecraft":  "Minecraft (pixel)"
                                                    }
                                      },
                     "properties":  {
@@ -440,6 +442,10 @@
                                                                     {
                                                                         "label":  "user_vsc_font_georgia",
                                                                         "value":  "georgia"
+                                                                    },
+                                                                    {
+                                                                        "label":  "ui_vsc_font_minecraft",
+                                                                        "value":  "minecraft"
                                                                     }
                                                                 ],
                                                     "order":  15,
