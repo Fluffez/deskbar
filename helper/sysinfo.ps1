@@ -567,15 +567,17 @@ function Send-Response($client) {
                 $bytes = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 404 Not Found`r`n$cors" + "Content-Length: 0`r`nConnection: close`r`n`r`n")
             }
         } elseif ($req -match '^GET /media\?action=(prev|playpause|next)(?:&([^ ]*))?\b') {
+            $act = $Matches[1]
             $q = "$($Matches[2])"
             $m = if ($q -match 'mode=(auto|spotify|all)') { $Matches[1] } elseif ($q -match 'spotify=0') { 'all' } elseif ($q -match 'spotify=1') { 'spotify' } else { 'auto' }
-            $ok = Invoke-MediaAction $Matches[1] $m
+            $ok = Invoke-MediaAction $act $m
             $payload = $enc.GetBytes($(if ($ok) { '{"ok":true}' } else { '{"ok":false}' }))
             $bytes = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 200 OK`r`nContent-Type: application/json; charset=utf-8`r`nCache-Control: no-store`r`n$cors" + "Content-Length: $($payload.Length)`r`nConnection: close`r`n`r`n") + $payload
         } elseif ($req -match '^GET /seek\?sec=([0-9]+(?:\.[0-9]+)?)(?:&([^ ]*))?\b') {
+            $secStr = $Matches[1]
             $q = "$($Matches[2])"
             $m = if ($q -match 'mode=(auto|spotify|all)') { $Matches[1] } elseif ($q -match 'spotify=0') { 'all' } elseif ($q -match 'spotify=1') { 'spotify' } else { 'auto' }
-            $sec = [double]::Parse($Matches[1], [System.Globalization.CultureInfo]::InvariantCulture)
+            $sec = [double]::Parse($secStr, [System.Globalization.CultureInfo]::InvariantCulture)
             $ok = Invoke-MediaSeek $sec $m
             $payload = $enc.GetBytes($(if ($ok) { '{"ok":true}' } else { '{"ok":false}' }))
             $bytes = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 200 OK`r`nContent-Type: application/json; charset=utf-8`r`nCache-Control: no-store`r`n$cors" + "Content-Length: $($payload.Length)`r`nConnection: close`r`n`r`n") + $payload
