@@ -1081,7 +1081,7 @@ const S = {
   clock: true, clockStyle: 'digital', analogNumbers: true,
   sensors: true, sensorsHideIdle: true, fansActive: true, diskIO: true, diskTemp: true,
   topType: 'both', topCount: 5,
-  weatherCity: '', musicHideIdle: false, musicColors: false, bgImage: '', useWinBg: true, sky: false,
+  weatherCity: '', musicHideIdle: false, musicColors: false, bgImage: '', sky: false,
   filmGrain: true, kineticIntro: true,
   night: false, nightFrom: 23, nightTo: 7, nightLevel: 50,
   accent: '0.604 0.42 1', accent2: '0.769 0.769 0.769'
@@ -1246,7 +1246,7 @@ let last = null;
 function setOnline(on) { document.body.classList.toggle('offline', !on); }
 
 function apply(d) {
-  if (!d || Date.now() - d.ts > 12000) { setOnline(false); return; }
+  if (!d || Date.now() - d.ts > 22000) { setOnline(false); return; }
   setOnline(true);
   last = d;
   const hw = d.hw || null;
@@ -1423,9 +1423,50 @@ function renderTop() {
 
 // i dati arrivano dall'helper, un piccolo server raggiungibile solo da questo PC
 const HELPER_URL = 'http://127.0.0.1:47811/stats';
+
+let mediaHelperOk = false;
+let mediaBusy = false;
+let lastWeApp = '';
+async function pollMediaState() {
+  if (DEMO || document.hidden || mediaBusy) return;
+  mediaBusy = true;
+  try {
+    const r = await fetch(`http://127.0.0.1:47811/media-state?spotify=${S.spotifyOnly ? 1 : 0}`, { cache: 'no-store' });
+    const d = await r.json();
+    if (d && d.ok) {
+      mediaHelperOk = true;
+      if (!d.active) {
+        if (S.spotifyOnly) {
+          MU.title = ''; MU.state = MI.PLAYBACK_STOPPED; MU.pos = 0; MU.dur = 0;
+          setTxt($('mu-artist'), ''); setTxt($('mu-album'), '');
+          updateMusic();
+        }
+      } else {
+        const changed = MU.title !== (d.title || '');
+        MU.title = d.title || '';
+        MU.state = d.state || 0;
+        if (!muSeeking) {
+          MU.pos = Number(d.pos) || 0;
+          MU.dur = Number(d.dur) || 0;
+          MU.at = performance.now();
+        }
+        setTxt($('mu-artist'), d.artist || '');
+        setTxt($('mu-album'), d.album || '');
+        if (changed) updateMusicProgress();
+        updateMusic();
+      }
+    }
+  } catch {
+    mediaHelperOk = false;
+  } finally {
+    mediaBusy = false;
+  }
+}
+setInterval(pollMediaState, 400);
+
 function sendMedia(action) {
   if (DEMO) return;
-  fetch(`http://127.0.0.1:47811/media?action=${action}`, { cache: 'no-store' }).catch(() => {});
+  fetch(`http://127.0.0.1:47811/media?action=${action}&spotify=${S.spotifyOnly ? 1 : 0}`, { cache: 'no-store' }).then(() => setTimeout(pollMediaState, 120)).catch(() => {});
 }
 ['mu-prev', 'mu-toggle', 'mu-next'].forEach((id, i) => {
   const act = ['prev', 'playpause', 'next'][i];
@@ -1442,7 +1483,7 @@ async function loadStats() {
   if (document.hidden || statsBusy) return;                 // una richiesta alla volta
   statsBusy = true;
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 5000);
+  const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
     const r = await fetch(HELPER_URL, { cache: 'no-store', signal: ctrl.signal });
     const d = await r.json();
@@ -1451,7 +1492,7 @@ async function loadStats() {
     apply(d);
   } catch (e) {
     // l'avviso compare solo se l'helper non risponde da un po', non per una richiesta persa
-    if (Date.now() - lastOk > 10000) setOnline(false);
+    if (Date.now() - lastOk > 22000) setOnline(false);
   } finally { clearTimeout(timer); statsBusy = false; }
 }
 
@@ -1472,7 +1513,7 @@ async function loadStats() {
     MU.pos = sec;
     MU.at = performance.now();
     lastSentRatio = ratio;
-    fetch(`http://127.0.0.1:47811/seek?sec=${sec.toFixed(2)}`, { cache: 'no-store' }).catch(() => {});
+    fetch(`http://127.0.0.1:47811/seek?sec=${sec.toFixed(2)}&spotify=${S.spotifyOnly ? 1 : 0}`, { cache: 'no-store' }).catch(() => {});
   };
   bar.addEventListener('pointerdown', e => {
     if (S.edit || !MU.dur || DEMO) return;
@@ -1488,6 +1529,7 @@ async function loadStats() {
   });
   bar.addEventListener('pointermove', e => {
     if (!muSeeking || !MU.dur) return;
+    if (e.buttons === 0) { finishSeek(e); return; }
     lastRatio = ratioFromEvent(e);
     setSeekVisual(lastRatio);
     setTxt($('mu-pos'), mmss(lastRatio * MU.dur));
@@ -1500,42 +1542,17 @@ async function loadStats() {
     if (!MU.dur) return;
     if (Math.abs(lastRatio - lastSentRatio) > 0.005) pushSeek(lastRatio);
   };
-  bar.addEventListener('pointerup', finishSeek);
-  bar.addEventListener('pointercancel', finishSeek);
-})();
-
-
-document.addEventListener('click', e => {
-  const a = e.target.closest && e.target.closest('#offline a, .hw-msg a');
-  if (!a) return;
-  e.preventDefault();
-  e.stopPropagation();
-  const url = a.href || 'https://github.com/Fluffez/deskbar/releases/latest';
-  const orig = a.dataset.origText || a.textContent;
-  a.dataset.origText = orig;
-  const done = () => {
-    a.textContent = LANG === 'tr' ? 'Kopyaland\u0131!' : LANG === 'it' ? 'Copiato!' : 'Copied!';
-    clearTimeout(a._cpT);
-    a._cpT = setTimeout(() => { a.textContent = orig; }, 1600);
+  const cancelSeek = () => {
+    if (!muSeeking) return;
+    muSeeking = false;
+    bar.classList.remove('seeking');
   };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url).then(done).catch(() => {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = url; ta.style.cssText = 'position:fixed;opacity:0;left:-9999px';
-        document.body.appendChild(ta); ta.select(); document.execCommand('copy');
-        document.body.removeChild(ta); done();
-      } catch {}
-    });
-  } else {
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = url; ta.style.cssText = 'position:fixed;opacity:0;left:-9999px';
-      document.body.appendChild(ta); ta.select(); document.execCommand('copy');
-      document.body.removeChild(ta); done();
-    } catch {}
-  }
-});
+  bar.addEventListener('pointerup', finishSeek);
+  bar.addEventListener('pointercancel', cancelSeek);
+  bar.addEventListener('lostpointercapture', cancelSeek);
+  window.addEventListener('blur', cancelSeek);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelSeek(); });
+})();
 
 function showRes() {
   $('i-res').textContent = DEMO ? '1080 × 1920' : `${Math.round(screen.width * devicePixelRatio)} × ${Math.round(screen.height * devicePixelRatio)}`;
@@ -1718,21 +1735,25 @@ function updateMusic() {
 }
 if (window.wallpaperRegisterMediaPropertiesListener) {
   window.wallpaperRegisterMediaPropertiesListener(e => {
+    lastWeApp = String(e.appName || e.source || '');
+    if (mediaHelperOk) return;
+    if (S.spotifyOnly && lastWeApp && !/spotify/i.test(lastWeApp)) return;
     MU.title = e.title || '';
     $('mu-artist').textContent = e.artist || e.albumArtist || '';
     $('mu-album').textContent = e.albumTitle || '';
     updateMusic();
   });
   window.wallpaperRegisterMediaThumbnailListener(e => {
+    if (S.spotifyOnly && !MU.title && mediaHelperOk) { $('mu-cover').style.backgroundImage = ''; $('mu-cover').classList.remove('has-art'); MU.colors = null; return; }
     const art = e.thumbnail || '';
     $('mu-cover').style.backgroundImage = art ? `url("${art}")` : '';
     $('mu-cover').classList.toggle('has-art', !!art);
     MU.colors = art ? e : null;
     applyAccents();
   });
-  window.wallpaperRegisterMediaPlaybackListener(e => { MU.state = e.state; MU.at = performance.now(); updateMusic(); });
+  window.wallpaperRegisterMediaPlaybackListener(e => { if (mediaHelperOk) return; MU.state = e.state; MU.at = performance.now(); updateMusic(); });
   if (window.wallpaperRegisterMediaTimelineListener) {
-    window.wallpaperRegisterMediaTimelineListener(e => { MU.pos = e.position; MU.dur = e.duration; MU.at = performance.now(); });
+    window.wallpaperRegisterMediaTimelineListener(e => { if (mediaHelperOk || muSeeking) return; MU.pos = e.position; MU.dur = e.duration; MU.at = performance.now(); });
   }
 } else if (!DEMO) {
   $('mu-album').dataset.i18n = 'only_we';
@@ -1906,9 +1927,23 @@ function toFileUrl(raw) {
   try { s = decodeURIComponent(s); } catch {}
   return 'file:///' + encodeURI(s).replace(/#/g, '%23').replace(/\?/g, '%3F').replace(/\(/g, '%28').replace(/\)/g, '%29').replace(/'/g, '%27');
 }
+function applyBgTransform() {
+  const vid = $('bg-video');
+  const bg = $('bg');
+  const z = Math.max(100, Math.min(200, Number(S.bgZoom) || 100));
+  const fit = S.bgFit || 'cover';
+  const pos = S.bgPos || 'center';
+  bg.style.backgroundSize = fit === 'fill' ? '100% 100%' : fit;
+  bg.style.backgroundPosition = pos;
+  bg.style.transform = z > 100 ? `scale(${(z / 100).toFixed(2)})` : '';
+  vid.style.objectFit = fit;
+  vid.style.objectPosition = pos;
+  vid.style.transform = z > 100 ? `scale(${(z / 100).toFixed(2)})` : '';
+}
 function updateBackground() {
   const vid = $('bg-video');
   const bg = $('bg');
+  applyBgTransform();
   const raw = S.bgImage ? S.bgImage.trim() : '';
   if (raw && VIDEO_EXT.test(raw.split('?')[0].split('#')[0])) {
     const src = toFileUrl(raw);
@@ -1931,32 +1966,9 @@ function updateBackground() {
     vid.classList.remove('active');
     curVideoSrc = '';
   }
-  if (raw) {
-    const src = toFileUrl(raw);
-    bg.style.backgroundImage = src ? `url("${src.replace(/"/g, '%22')}")` : '';
-    $('dim').style.opacity = src ? css('--dim') : 0;
-    return;
-  }
-  if (S.useWinBg && !DEMO) {
-    const winBgUrl = 'http://127.0.0.1:47811/winbg';
-    const probe = new Image();
-    probe.onload = () => {
-      if (!S.bgImage && S.useWinBg) {
-        bg.style.backgroundImage = `url("${winBgUrl}")`;
-        $('dim').style.opacity = css('--dim');
-      }
-    };
-    probe.onerror = () => {
-      if (!S.bgImage) {
-        bg.style.backgroundImage = '';
-        $('dim').style.opacity = 0;
-      }
-    };
-    probe.src = winBgUrl;
-    return;
-  }
-  bg.style.backgroundImage = '';
-  $('dim').style.opacity = 0;
+  const src = raw ? toFileUrl(raw) : '';
+  bg.style.backgroundImage = src ? `url("${src.replace(/"/g, '%22')}")` : '';
+  $('dim').style.opacity = src ? css('--dim') : 0;
 }
 let cityTimer = null;
 window.wallpaperPropertyListener = {
@@ -1996,10 +2008,9 @@ window.wallpaperPropertyListener = {
     if (p.uiscale) root.setProperty('--scale', p.uiscale.value / 100);
     if (p.cardopacity) root.setProperty('--card-op', p.cardopacity.value / 100);
     if (p.backgroundimage) S.bgImage = p.backgroundimage.value || '';
-    if (p.usewinbg) S.useWinBg = p.usewinbg.value;
     if (p.showsky) S.sky = p.showsky.value;
     if (p.backgrounddim) root.setProperty('--dim', p.backgrounddim.value / 100);
-    if (p.backgroundimage || p.usewinbg || p.backgrounddim || p.showsky) updateBackground();
+    if (p.backgroundimage || p.backgrounddim || p.showsky) updateBackground();
     if (p.weathercity) {
       // il campo di testo invia un evento per ogni tasto: aspetta che l'utente finisca di scrivere
       S.weatherCity = (p.weathercity.value || '').trim();
