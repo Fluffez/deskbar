@@ -1,1056 +1,1057 @@
 {
-    "contentrating":  "Everyone",
-    "description":  "Includes:\n- Clock \u0026 date\n- Auto weather (or set your own city)\n- Music player with seekbar and audio bars\n- 5 layouts\n- Custom image, GIF, or video background\n\nFor PC stats, temps, and Spotify buttons:\nDownload Deskbar.zip from https://github.com/Fluffez/deskbar/releases/latest, extract it, and run SETUP.cmd once.\nTo remove it: run helper\\uninstall.cmd.",
-    "file":  "index.html",
-    "general":  {
-                    "localization":  {
-                                         "en-us":  {
-                                                       "user_sec_appearance":  "━━ APPEARANCE ━━",
-                                                       "user_sec_bg":  "━━ BACKGROUND ━━",
-                                                       "user_sec_clock":  "━━ CLOCK \u0026 DATE ━━",
-                                                       "user_sec_layout":  "━━ LAYOUT \u0026 SYSTEM ━━",
-                                                       "user_sec_media":  "━━ WEATHER \u0026 MEDIA ━━",
-                                                       "user_sec_perf":  "━━ SYSTEM \u0026 SENSORS ━━",
-                                                       "user_vsc_accentcolor":  "Accent color",
-                                                       "user_vsc_accentcolor2":  "Secondary color",
-                                                       "user_vsc_analognumbers":  "Analog dial numbers",
-                                                       "user_vsc_audiogain":  "EQ sensitivity (%)",
-                                                       "user_vsc_audioheight":  "EQ bar height (%)",
-                                                       "user_vsc_autofit":  "Auto-fit to screen",
-                                                       "user_vsc_backgrounddim":  "Dim background (%)",
-                                                       "user_vsc_backgroundimage":  "Background image / video (MP4, WebM, GIF)",
-                                                       "user_vsc_bgfit":  "Background fit",
-                                                       "user_vsc_bgfit_contain":  "Contain (fit inside)",
-                                                       "user_vsc_bgfit_cover":  "Cover (fill \u0026 crop)",
-                                                       "user_vsc_bgfit_fill":  "Stretch (100%)",
-                                                       "user_vsc_bgpos":  "Background position",
-                                                       "user_vsc_bgpos_bottom":  "Bottom",
-                                                       "user_vsc_bgpos_center":  "Center",
-                                                       "user_vsc_bgpos_left":  "Left",
-                                                       "user_vsc_bgpos_right":  "Right",
-                                                       "user_vsc_bgpos_top":  "Top",
-                                                       "user_vsc_bgzoom":  "Background zoom (%)",
-                                                       "user_vsc_cardopacity":  "Card opacity (%)",
-                                                       "user_vsc_clockstyle":  "Clock style",
-                                                       "user_vsc_clockstyle_analog":  "Analog",
-                                                       "user_vsc_clockstyle_both":  "Both",
-                                                       "user_vsc_clockstyle_digital":  "Digital",
-                                                       "user_vsc_customname":  "Custom name",
-                                                       "user_vsc_dateformat":  "Date format",
-                                                       "user_vsc_dateformat_dmy":  "DD / MM / YYYY",
-                                                       "user_vsc_dateformat_full":  "Full text (Wednesday 30 December)",
-                                                       "user_vsc_dateformat_mdy":  "MM / DD / YYYY",
-                                                       "user_vsc_dateformat_ymd":  "YYYY / MM / DD",
-                                                       "user_vsc_editmode":  "Edit mode (drag widgets)",
-                                                       "user_vsc_fansactive":  "Only active fans",
-                                                       "user_vsc_filmgrain":  "Film grain (3.5%)",
-                                                       "user_vsc_font":  "Font",
-                                                       "user_vsc_font_bahn":  "Bahnschrift (squared)",
-                                                       "user_vsc_font_cascadia":  "Cascadia Code (technical)",
-                                                       "user_vsc_font_consolas":  "Consolas (monospace)",
-                                                       "user_vsc_font_geist":  "Geist (editorial)",
-                                                       "user_vsc_font_georgia":  "Georgia (elegant)",
-                                                       "user_vsc_font_segoe":  "Segoe UI (modern)",
-                                                       "user_vsc_gridsize":  "Grid size (px)",
-                                                       "user_vsc_kineticintro":  "Kinetic text intro",
-                                                       "user_vsc_language":  "Language",
-                                                       "user_vsc_language_auto":  "Automatic",
-                                                       "user_vsc_language_en":  "English",
-                                                       "user_vsc_language_it":  "Italiano",
-                                                       "user_vsc_language_tr":  "Türkçe",
-                                                       "user_vsc_layout_bento":  "Bento (3-Column)",
-                                                       "user_vsc_layout_cinema":  "Cinema (Bottom Bar)",
-                                                       "user_vsc_layout_leftdock":  "Left Dock (Wide Desktop)",
-                                                       "user_vsc_layout_reversed":  "Mirrored (Swapped)",
-                                                       "user_vsc_layout_rightdock":  "Right Dock (Wide Desktop)",
-                                                       "user_vsc_layoutpreset":  "Layout template",
-                                                       "user_vsc_musiccolors":  "Match album art colors",
-                                                       "user_vsc_musichideidle":  "Hide when idle",
-                                                       "user_vsc_nightdim":  "Night dimming",
-                                                       "user_vsc_nightfrom":  "Start hour",
-                                                       "user_vsc_nightlevel":  "Dim strength (%)",
-                                                       "user_vsc_nightto":  "End hour",
-                                                       "user_vsc_sensorshideidle":  "Hide when LHM offline",
-                                                       "user_vsc_showaudio":  "Audio visualizer bars",
-                                                       "user_vsc_showclock":  "Clock",
-                                                       "user_vsc_showcores":  "Per-core bars",
-                                                       "user_vsc_showcpu":  "CPU gauge",
-                                                       "user_vsc_showcpuname":  "Processor",
-                                                       "user_vsc_showdate":  "Date",
-                                                       "user_vsc_showdayofyear":  "Day of year",
-                                                       "user_vsc_showdiskio":  "Read / write speed",
-                                                       "user_vsc_showdisks":  "Drives",
-                                                       "user_vsc_showdisktemp":  "Drive temperature",
-                                                       "user_vsc_showfans":  "Fans",
-                                                       "user_vsc_showforecast":  "5-day forecast",
-                                                       "user_vsc_showfreq":  "Clocks \u0026 power",
-                                                       "user_vsc_showgpu":  "GPU gauge",
-                                                       "user_vsc_showgpuname":  "Graphics card",
-                                                       "user_vsc_showgreeting":  "Greeting",
-                                                       "user_vsc_showhost":  "Computer name",
-                                                       "user_vsc_showlivedot":  "Clock accent dot",
-                                                       "user_vsc_showmusic":  "Now playing",
-                                                       "user_vsc_showname":  "Include name",
-                                                       "user_vsc_shownetwork":  "Network",
-                                                       "user_vsc_showos":  "Operating system",
-                                                       "user_vsc_showping":  "Ping latency",
-                                                       "user_vsc_showram":  "RAM gauge",
-                                                       "user_vsc_showres":  "Resolution",
-                                                       "user_vsc_showseconds":  "Show seconds",
-                                                       "user_vsc_showsensors":  "Sensors (LHM)",
-                                                       "user_vsc_showsun":  "Sunrise / sunset",
-                                                       "user_vsc_showsysinfo":  "System info",
-                                                       "user_vsc_showtemps":  "Temperatures",
-                                                       "user_vsc_showtop":  "Top processes",
-                                                       "user_vsc_showuptime":  "Uptime",
-                                                       "user_vsc_showvram":  "Video memory (VRAM)",
-                                                       "user_vsc_showwarning":  "Helper offline notice",
-                                                       "user_vsc_showweather":  "Weather",
-                                                       "user_vsc_showweek":  "Week number",
-                                                       "user_vsc_showyear":  "Show year",
-                                                       "user_vsc_snapgrid":  "Snap to grid",
-                                                       "user_vsc_spotifyonly":  "Spotify only (ignore browser/YT)",
-                                                       "user_vsc_theme":  "Theme",
-                                                       "user_vsc_theme_amoled":  "AMOLED (pure black)",
-                                                       "user_vsc_theme_dark":  "Dark",
-                                                       "user_vsc_theme_editorial":  "Editorial Charcoal",
-                                                       "user_vsc_theme_glass":  "Glass",
-                                                       "user_vsc_theme_light":  "Light",
-                                                       "user_vsc_theme_neon":  "Neon",
-                                                       "user_vsc_topcount":  "Row count",
-                                                       "user_vsc_toptype":  "Process list",
-                                                       "user_vsc_toptype_both":  "CPU and RAM",
-                                                       "user_vsc_toptype_cpu":  "CPU only",
-                                                       "user_vsc_toptype_ram":  "RAM only",
-                                                       "user_vsc_uiscale":  "UI scale (%)",
-                                                       "user_vsc_use24h":  "24-hour format",
-                                                       "user_vsc_weathercity":  "City",
-                                                       "ui_vsc_mediasource":  "Media source priority",
-                                                       "ui_vsc_mediasource_auto":  "Spotify first (fallback: YT / browser)",
-                                                       "ui_vsc_mediasource_spotify":  "Spotify only",
-                                                       "ui_vsc_mediasource_all":  "Any playing app",
-                                                       "ui_vsc_font_minecraft":  "Minecraft (pixel)"
-                                                   },
-                                         "it-it":  {
-                                                       "user_sec_appearance":  "━━ APPEARANCE ━━",
-                                                       "user_sec_bg":  "━━ BACKGROUND ━━",
-                                                       "user_sec_clock":  "━━ CLOCK \u0026 DATE ━━",
-                                                       "user_sec_layout":  "━━ LAYOUT \u0026 SYSTEM ━━",
-                                                       "user_sec_media":  "━━ WEATHER \u0026 MEDIA ━━",
-                                                       "user_sec_perf":  "━━ SYSTEM \u0026 SENSORS ━━",
-                                                       "user_vsc_accentcolor":  "Colore principale",
-                                                       "user_vsc_accentcolor2":  "Colore secondario",
-                                                       "user_vsc_analognumbers":  "\u0026nbsp;\u0026nbsp;Numeri sul quadrante analogico",
-                                                       "user_vsc_audiogain":  "Sensibilità EQ (%)",
-                                                       "user_vsc_audioheight":  "Altezza barre EQ (%)",
-                                                       "user_vsc_autofit":  "\u0026nbsp;\u0026nbsp;Adatta automaticamente allo schermo",
-                                                       "user_vsc_backgrounddim":  "\u0026nbsp;\u0026nbsp;Oscura sfondo (%)",
-                                                       "user_vsc_backgroundimage":  "Immagine / video di sfondo (MP4, WebM, GIF)",
-                                                       "user_vsc_bgfit":  "Background fit",
-                                                       "user_vsc_bgfit_contain":  "Contain (fit inside)",
-                                                       "user_vsc_bgfit_cover":  "Cover (fill \u0026 crop)",
-                                                       "user_vsc_bgfit_fill":  "Stretch (100%)",
-                                                       "user_vsc_bgpos":  "Background position",
-                                                       "user_vsc_bgpos_bottom":  "Bottom",
-                                                       "user_vsc_bgpos_center":  "Center",
-                                                       "user_vsc_bgpos_left":  "Left",
-                                                       "user_vsc_bgpos_right":  "Right",
-                                                       "user_vsc_bgpos_top":  "Top",
-                                                       "user_vsc_bgzoom":  "Background zoom (%)",
-                                                       "user_vsc_cardopacity":  "OpacitÃ  riquadri (%)",
-                                                       "user_vsc_clockstyle":  "\u0026nbsp;\u0026nbsp;Stile",
-                                                       "user_vsc_clockstyle_analog":  "Analogico",
-                                                       "user_vsc_clockstyle_both":  "Entrambi",
-                                                       "user_vsc_clockstyle_digital":  "Digitale",
-                                                       "user_vsc_customname":  "\u0026nbsp;\u0026nbsp;Nome (vuoto = account Windows)",
-                                                       "user_vsc_dateformat":  "Date format",
-                                                       "user_vsc_dateformat_dmy":  "DD / MM / YYYY",
-                                                       "user_vsc_dateformat_full":  "Full text (Wednesday 30 December)",
-                                                       "user_vsc_dateformat_mdy":  "MM / DD / YYYY",
-                                                       "user_vsc_dateformat_ymd":  "YYYY / MM / DD",
-                                                       "user_vsc_editmode":  "\u003cb\u003eModalitÃ  modifica\u003c/b\u003e (sposta e ridimensiona i widget)",
-                                                       "user_vsc_fansactive":  "\u0026nbsp;\u0026nbsp;\u0026nbsp;\u0026nbsp;Solo ventole che girano",
-                                                       "user_vsc_filmgrain":  "Film grain (3.5%)",
-                                                       "user_vsc_font":  "Carattere",
-                                                       "user_vsc_font_bahn":  "Bahnschrift (squadrato)",
-                                                       "user_vsc_font_cascadia":  "Cascadia Code (tecnico)",
-                                                       "user_vsc_font_consolas":  "Consolas (monospazio)",
-                                                       "user_vsc_font_geist":  "Geist (editorial)",
-                                                       "user_vsc_font_georgia":  "Georgia (elegante)",
-                                                       "user_vsc_font_segoe":  "Segoe UI (moderno)",
-                                                       "user_vsc_gridsize":  "\u0026nbsp;\u0026nbsp;Passo griglia (px)",
-                                                       "user_vsc_kineticintro":  "Kinetic text intro",
-                                                       "user_vsc_language":  "\u003cb\u003eLingua\u003c/b\u003e",
-                                                       "user_vsc_language_auto":  "Automatica",
-                                                       "user_vsc_language_en":  "English",
-                                                       "user_vsc_language_it":  "Italiano",
-                                                       "user_vsc_language_tr":  "Türkçe",
-                                                       "user_vsc_layout_bento":  "Bento (3-Column)",
-                                                       "user_vsc_layout_cinema":  "Cinema (Bottom Bar)",
-                                                       "user_vsc_layout_leftdock":  "Left Dock (Wide Desktop)",
-                                                       "user_vsc_layout_reversed":  "Mirrored (Swapped)",
-                                                       "user_vsc_layout_rightdock":  "Right Dock (Wide Desktop)",
-                                                       "user_vsc_layoutpreset":  "Layout template",
-                                                       "user_vsc_musiccolors":  "\u0026nbsp;\u0026nbsp;Colori dalla copertina",
-                                                       "user_vsc_musichideidle":  "\u0026nbsp;\u0026nbsp;Nascondi quando non suona niente",
-                                                       "user_vsc_nightdim":  "Attenua di notte",
-                                                       "user_vsc_nightfrom":  "\u0026nbsp;\u0026nbsp;Dalle ore",
-                                                       "user_vsc_nightlevel":  "\u0026nbsp;\u0026nbsp;IntensitÃ  (%)",
-                                                       "user_vsc_nightto":  "\u0026nbsp;\u0026nbsp;Alle ore",
-                                                       "user_vsc_sensorshideidle":  "Nascondi se LHM offline",
-                                                       "user_vsc_showaudio":  "\u003cb\u003eBarre audio\u003c/b\u003e",
-                                                       "user_vsc_showclock":  "\u003cb\u003eOrologio\u003c/b\u003e",
-                                                       "user_vsc_showcores":  "\u0026nbsp;\u0026nbsp;Carico per core",
-                                                       "user_vsc_showcpu":  "\u003cb\u003ePrestazioni\u003c/b\u003e: CPU",
-                                                       "user_vsc_showcpuname":  "\u0026nbsp;\u0026nbsp;Processore",
-                                                       "user_vsc_showdate":  "\u003cb\u003eData\u003c/b\u003e",
-                                                       "user_vsc_showdayofyear":  "Giorno dell\u0027anno",
-                                                       "user_vsc_showdiskio":  "\u0026nbsp;\u0026nbsp;VelocitÃ  lettura / scrittura",
-                                                       "user_vsc_showdisks":  "\u003cb\u003eDischi\u003c/b\u003e",
-                                                       "user_vsc_showdisktemp":  "\u0026nbsp;\u0026nbsp;Temperatura dischi",
-                                                       "user_vsc_showfans":  "\u0026nbsp;\u0026nbsp;Ventole",
-                                                       "user_vsc_showforecast":  "\u0026nbsp;\u0026nbsp;Previsioni prossimi giorni",
-                                                       "user_vsc_showfreq":  "\u0026nbsp;\u0026nbsp;Frequenze e consumi",
-                                                       "user_vsc_showgpu":  "\u003cb\u003ePrestazioni\u003c/b\u003e: GPU",
-                                                       "user_vsc_showgpuname":  "\u0026nbsp;\u0026nbsp;Scheda video",
-                                                       "user_vsc_showgreeting":  "\u003cb\u003eSaluto\u003c/b\u003e",
-                                                       "user_vsc_showhost":  "\u0026nbsp;\u0026nbsp;Nome computer",
-                                                       "user_vsc_showlivedot":  "Punto accento orologio",
-                                                       "user_vsc_showmusic":  "\u003cb\u003eMusica\u003c/b\u003e (Spotify e altri)",
-                                                       "user_vsc_showname":  "\u0026nbsp;\u0026nbsp;Con il nome",
-                                                       "user_vsc_shownetwork":  "\u003cb\u003eRete\u003c/b\u003e",
-                                                       "user_vsc_showos":  "\u0026nbsp;\u0026nbsp;Sistema operativo",
-                                                       "user_vsc_showping":  "\u0026nbsp;\u0026nbsp;Ping",
-                                                       "user_vsc_showram":  "\u003cb\u003ePrestazioni\u003c/b\u003e: RAM",
-                                                       "user_vsc_showres":  "\u0026nbsp;\u0026nbsp;Risoluzione",
-                                                       "user_vsc_showseconds":  "\u0026nbsp;\u0026nbsp;Mostra secondi",
-                                                       "user_vsc_showsensors":  "\u003cb\u003eSensori\u003c/b\u003e (LibreHardwareMonitor)",
-                                                       "user_vsc_showsun":  "\u0026nbsp;\u0026nbsp;Alba e tramonto",
-                                                       "user_vsc_showsysinfo":  "\u003cb\u003eSistema\u003c/b\u003e",
-                                                       "user_vsc_showtemps":  "\u0026nbsp;\u0026nbsp;Temperature",
-                                                       "user_vsc_showtop":  "\u003cb\u003eProgrammi più pesanti\u003c/b\u003e",
-                                                       "user_vsc_showuptime":  "\u0026nbsp;\u0026nbsp;Acceso da",
-                                                       "user_vsc_showvram":  "\u0026nbsp;\u0026nbsp;Memoria video",
-                                                       "user_vsc_showwarning":  "Avviso helper non attivo",
-                                                       "user_vsc_showweather":  "\u003cb\u003eMeteo\u003c/b\u003e",
-                                                       "user_vsc_showweek":  "Numero settimana",
-                                                       "user_vsc_showyear":  "\u0026nbsp;\u0026nbsp;Con l\u0027anno",
-                                                       "user_vsc_snapgrid":  "\u0026nbsp;\u0026nbsp;Griglia magnetica",
-                                                       "user_vsc_spotifyonly":  "Spotify only (ignore browser/YT)",
-                                                       "user_vsc_theme":  "\u003cb\u003eTema\u003c/b\u003e",
-                                                       "user_vsc_theme_amoled":  "AMOLED (nero puro)",
-                                                       "user_vsc_theme_dark":  "Scuro",
-                                                       "user_vsc_theme_editorial":  "Editorial Charcoal",
-                                                       "user_vsc_theme_glass":  "Vetro",
-                                                       "user_vsc_theme_light":  "Chiaro",
-                                                       "user_vsc_theme_neon":  "Neon",
-                                                       "user_vsc_topcount":  "\u0026nbsp;\u0026nbsp;Quanti programmi",
-                                                       "user_vsc_toptype":  "\u0026nbsp;\u0026nbsp;Mostra",
-                                                       "user_vsc_toptype_both":  "CPU e RAM",
-                                                       "user_vsc_toptype_cpu":  "Solo CPU",
-                                                       "user_vsc_toptype_ram":  "Solo RAM",
-                                                       "user_vsc_uiscale":  "Dimensione interfaccia (%)",
-                                                       "user_vsc_use24h":  "\u0026nbsp;\u0026nbsp;Formato 24 ore",
-                                                       "user_vsc_weathercity":  "\u0026nbsp;\u0026nbsp;CittÃ ",
-                                                       "ui_vsc_mediasource":  "Media source priority",
-                                                       "ui_vsc_mediasource_auto":  "Spotify first (fallback: YT / browser)",
-                                                       "ui_vsc_mediasource_spotify":  "Spotify only",
-                                                       "ui_vsc_mediasource_all":  "Any playing app",
-                                                       "ui_vsc_font_minecraft":  "Minecraft (pixel)"
-                                                   }
-                                     },
-                    "properties":  {
-                                       "accentcolor":  {
-                                                           "index":  3,
-                                                           "order":  0,
-                                                           "text":  "user_vsc_accentcolor",
-                                                           "type":  "color",
-                                                           "value":  "0.604 0.42 1"
-                                                       },
-                                       "accentcolor2":  {
-                                                            "index":  4,
-                                                            "order":  1,
-                                                            "text":  "user_vsc_accentcolor2",
-                                                            "type":  "color",
-                                                            "value":  "0.769 0.769 0.769"
-                                                        },
-                                       "analognumbers":  {
-                                                             "condition":  "showclock.value == true \u0026\u0026 clockstyle.value != \u0027digital\u0027",
-                                                             "index":  24,
-                                                             "order":  2,
-                                                             "text":  "user_vsc_analognumbers",
-                                                             "type":  "bool",
-                                                             "value":  true
-                                                         },
-                                       "audiogain":  {
-                                                         "condition":  "showaudio.value == true",
-                                                         "index":  43,
-                                                         "max":  400,
-                                                         "min":  50,
-                                                         "order":  3,
-                                                         "step":  10,
-                                                         "text":  "user_vsc_audiogain",
-                                                         "type":  "slider",
-                                                         "value":  180
-                                                     },
-                                       "audioheight":  {
-                                                           "condition":  "showaudio.value == true",
-                                                           "index":  44,
-                                                           "max":  35,
-                                                           "min":  6,
-                                                           "order":  4,
-                                                           "step":  1,
-                                                           "text":  "user_vsc_audioheight",
-                                                           "type":  "slider",
-                                                           "value":  16
-                                                       },
-                                       "autofit":  {
-                                                       "index":  8,
-                                                       "order":  5,
-                                                       "text":  "user_vsc_autofit",
-                                                       "type":  "bool",
-                                                       "value":  true
-                                                   },
-                                       "backgrounddim":  {
-                                                             "index":  13,
-                                                             "max":  100,
-                                                             "min":  0,
-                                                             "order":  6,
-                                                             "step":  5,
-                                                             "text":  "user_vsc_backgrounddim",
-                                                             "type":  "slider",
-                                                             "value":  15
-                                                         },
-                                       "backgroundimage":  {
-                                                               "index":  12,
-                                                               "order":  7,
-                                                               "text":  "user_vsc_backgroundimage",
-                                                               "type":  "file",
-                                                               "value":  ""
-                                                           },
-                                       "cardopacity":  {
-                                                           "index":  6,
-                                                           "max":  300,
-                                                           "min":  0,
-                                                           "order":  8,
-                                                           "step":  10,
-                                                           "text":  "user_vsc_cardopacity",
-                                                           "type":  "slider",
-                                                           "value":  100
-                                                       },
-                                       "clockstyle":  {
-                                                          "condition":  "showclock.value == true",
-                                                          "index":  20,
-                                                          "options":  [
-                                                                          {
-                                                                              "label":  "user_vsc_clockstyle_digital",
-                                                                              "value":  "digital"
-                                                                          },
-                                                                          {
-                                                                              "label":  "user_vsc_clockstyle_analog",
-                                                                              "value":  "analog"
-                                                                          },
-                                                                          {
-                                                                              "label":  "user_vsc_clockstyle_both",
-                                                                              "value":  "both"
-                                                                          }
-                                                                      ],
-                                                          "order":  9,
-                                                          "text":  "user_vsc_clockstyle",
-                                                          "type":  "combo",
-                                                          "value":  "digital"
-                                                      },
-                                       "customname":  {
-                                                          "condition":  "showgreeting.value == true \u0026\u0026 showname.value == true",
-                                                          "index":  32,
-                                                          "order":  10,
-                                                          "text":  "user_vsc_customname",
-                                                          "type":  "textinput",
-                                                          "value":  ""
-                                                      },
-                                       "dateformat":  {
-                                                          "condition":  "showdate.value == true",
-                                                          "index":  26,
-                                                          "options":  [
-                                                                          {
-                                                                              "label":  "user_vsc_dateformat_dmy",
-                                                                              "value":  "dmy"
-                                                                          },
-                                                                          {
-                                                                              "label":  "user_vsc_dateformat_mdy",
-                                                                              "value":  "mdy"
-                                                                          },
-                                                                          {
-                                                                              "label":  "user_vsc_dateformat_ymd",
-                                                                              "value":  "ymd"
-                                                                          },
-                                                                          {
-                                                                              "label":  "user_vsc_dateformat_full",
-                                                                              "value":  "full"
-                                                                          }
-                                                                      ],
-                                                          "order":  11,
-                                                          "text":  "user_vsc_dateformat",
-                                                          "type":  "combo",
-                                                          "value":  "dmy"
-                                                      },
-                                       "editmode":  {
-                                                        "index":  74,
-                                                        "order":  12,
-                                                        "text":  "user_vsc_editmode",
-                                                        "type":  "bool",
-                                                        "value":  false
-                                                    },
-                                       "fansactive":  {
-                                                          "condition":  "showsensors.value == true \u0026\u0026 showfans.value == true",
-                                                          "index":  56,
-                                                          "order":  13,
-                                                          "text":  "user_vsc_fansactive",
-                                                          "type":  "bool",
-                                                          "value":  true
-                                                      },
-                                       "filmgrain":  {
-                                                         "index":  9,
-                                                         "order":  14,
-                                                         "text":  "user_vsc_filmgrain",
-                                                         "type":  "bool",
-                                                         "value":  true
-                                                     },
-                                       "font":  {
-                                                    "index":  5,
-                                                    "options":  [
-                                                                    {
-                                                                        "label":  "user_vsc_font_geist",
-                                                                        "value":  "geist"
-                                                                    },
-                                                                    {
-                                                                        "label":  "user_vsc_font_segoe",
-                                                                        "value":  "segoe"
-                                                                    },
-                                                                    {
-                                                                        "label":  "user_vsc_font_bahn",
-                                                                        "value":  "bahn"
-                                                                    },
-                                                                    {
-                                                                        "label":  "user_vsc_font_cascadia",
-                                                                        "value":  "cascadia"
-                                                                    },
-                                                                    {
-                                                                        "label":  "user_vsc_font_consolas",
-                                                                        "value":  "consolas"
-                                                                    },
-                                                                    {
-                                                                        "label":  "user_vsc_font_georgia",
-                                                                        "value":  "georgia"
-                                                                    },
-                                                                    {
-                                                                        "label":  "ui_vsc_font_minecraft",
-                                                                        "value":  "minecraft"
-                                                                    }
-                                                                ],
-                                                    "order":  15,
-                                                    "text":  "user_vsc_font",
-                                                    "type":  "combo",
-                                                    "value":  "geist"
-                                                },
-                                       "gridsize":  {
-                                                        "condition":  "editmode.value == true \u0026\u0026 snapgrid.value == true",
-                                                        "index":  76,
-                                                        "max":  80,
-                                                        "min":  8,
-                                                        "order":  16,
-                                                        "step":  2,
-                                                        "text":  "user_vsc_gridsize",
-                                                        "type":  "slider",
-                                                        "value":  20
-                                                    },
-                                       "kineticintro":  {
-                                                            "index":  10,
-                                                            "order":  17,
-                                                            "text":  "user_vsc_kineticintro",
-                                                            "type":  "bool",
-                                                            "value":  true
-                                                        },
-                                       "language":  {
-                                                        "index":  1,
-                                                        "options":  [
-                                                                        {
-                                                                            "label":  "user_vsc_language_auto",
-                                                                            "value":  "auto"
-                                                                        },
-                                                                        {
-                                                                            "label":  "user_vsc_language_it",
-                                                                            "value":  "it"
-                                                                        },
-                                                                        {
-                                                                            "label":  "user_vsc_language_en",
-                                                                            "value":  "en"
-                                                                        },
-                                                                        {
-                                                                            "label":  "user_vsc_language_tr",
-                                                                            "value":  "tr"
-                                                                        }
-                                                                    ],
-                                                        "order":  18,
-                                                        "text":  "user_vsc_language",
-                                                        "type":  "combo",
-                                                        "value":  "en"
-                                                    },
-                                       "layoutpreset":  {
-                                                            "index":  73,
-                                                            "options":  [
-                                                                            {
-                                                                                "label":  "user_vsc_layout_bento",
-                                                                                "value":  "bento"
-                                                                            },
-                                                                            {
-                                                                                "label":  "user_vsc_layout_reversed",
-                                                                                "value":  "reversed"
-                                                                            },
-                                                                            {
-                                                                                "label":  "user_vsc_layout_rightdock",
-                                                                                "value":  "rightdock"
-                                                                            },
-                                                                            {
-                                                                                "label":  "user_vsc_layout_leftdock",
-                                                                                "value":  "leftdock"
-                                                                            },
-                                                                            {
-                                                                                "label":  "user_vsc_layout_cinema",
-                                                                                "value":  "cinema"
-                                                                            }
-                                                                        ],
-                                                            "order":  19,
-                                                            "text":  "user_vsc_layoutpreset",
-                                                            "type":  "combo",
-                                                            "value":  "bento"
-                                                        },
-                                       "musiccolors":  {
-                                                           "condition":  "showmusic.value == true",
-                                                           "index":  41,
-                                                           "order":  20,
-                                                           "text":  "user_vsc_musiccolors",
-                                                           "type":  "bool",
-                                                           "value":  false
-                                                       },
-                                       "musichideidle":  {
-                                                             "condition":  "showmusic.value == true",
-                                                             "index":  40,
-                                                             "order":  21,
-                                                             "text":  "user_vsc_musichideidle",
-                                                             "type":  "bool",
-                                                             "value":  false
-                                                         },
-                                       "nightdim":  {
-                                                        "index":  14,
-                                                        "order":  22,
-                                                        "text":  "user_vsc_nightdim",
-                                                        "type":  "bool",
-                                                        "value":  false
-                                                    },
-                                       "nightfrom":  {
-                                                         "condition":  "nightdim.value == true",
-                                                         "index":  15,
-                                                         "max":  23,
-                                                         "min":  0,
-                                                         "order":  23,
-                                                         "step":  1,
-                                                         "text":  "user_vsc_nightfrom",
-                                                         "type":  "slider",
-                                                         "value":  23
-                                                     },
-                                       "nightlevel":  {
-                                                          "condition":  "nightdim.value == true",
-                                                          "index":  17,
-                                                          "max":  90,
-                                                          "min":  10,
-                                                          "order":  24,
-                                                          "step":  5,
-                                                          "text":  "user_vsc_nightlevel",
-                                                          "type":  "slider",
-                                                          "value":  50
-                                                      },
-                                       "nightto":  {
-                                                       "condition":  "nightdim.value == true",
-                                                       "index":  16,
-                                                       "max":  23,
-                                                       "min":  0,
-                                                       "order":  25,
-                                                       "step":  1,
-                                                       "text":  "user_vsc_nightto",
-                                                       "type":  "slider",
-                                                       "value":  7
-                                                   },
-                                       "schemecolor":  {
-                                                           "order":  26,
-                                                           "text":  "ui_browse_properties_scheme_color",
-                                                           "type":  "color",
-                                                           "value":  "0 0 0"
-                                                       },
-                                       "sensorshideidle":  {
-                                                               "condition":  "showsensors.value == true",
-                                                               "index":  50,
-                                                               "order":  27,
-                                                               "text":  "user_vsc_sensorshideidle",
-                                                               "type":  "bool",
-                                                               "value":  true
-                                                           },
-                                       "showaudio":  {
-                                                         "index":  42,
-                                                         "order":  28,
-                                                         "text":  "user_vsc_showaudio",
-                                                         "type":  "bool",
-                                                         "value":  true
-                                                     },
-                                       "showclock":  {
-                                                         "index":  19,
-                                                         "order":  29,
-                                                         "text":  "user_vsc_showclock",
-                                                         "type":  "bool",
-                                                         "value":  true
-                                                     },
-                                       "showcores":  {
-                                                         "condition":  "showsensors.value == true",
-                                                         "index":  54,
-                                                         "order":  30,
-                                                         "text":  "user_vsc_showcores",
-                                                         "type":  "bool",
-                                                         "value":  true
-                                                     },
-                                       "showcpu":  {
-                                                       "index":  46,
-                                                       "order":  31,
-                                                       "text":  "user_vsc_showcpu",
-                                                       "type":  "bool",
-                                                       "value":  true
-                                                   },
-                                       "showcpuname":  {
-                                                           "condition":  "showsysinfo.value == true",
-                                                           "index":  68,
-                                                           "order":  32,
-                                                           "text":  "user_vsc_showcpuname",
-                                                           "type":  "bool",
-                                                           "value":  true
-                                                       },
-                                       "showdate":  {
-                                                        "index":  25,
-                                                        "order":  33,
-                                                        "text":  "user_vsc_showdate",
-                                                        "type":  "bool",
-                                                        "value":  true
-                                                    },
-                                       "showdayofyear":  {
-                                                             "condition":  "showdate.value == true",
-                                                             "index":  29,
-                                                             "order":  34,
-                                                             "text":  "user_vsc_showdayofyear",
-                                                             "type":  "bool",
-                                                             "value":  true
-                                                         },
-                                       "showdiskio":  {
-                                                          "condition":  "showdisks.value == true",
-                                                          "index":  58,
-                                                          "order":  35,
-                                                          "text":  "user_vsc_showdiskio",
-                                                          "type":  "bool",
-                                                          "value":  true
-                                                      },
-                                       "showdisks":  {
-                                                         "index":  57,
-                                                         "order":  36,
-                                                         "text":  "user_vsc_showdisks",
-                                                         "type":  "bool",
-                                                         "value":  true
-                                                     },
-                                       "showdisktemp":  {
-                                                            "condition":  "showdisks.value == true",
-                                                            "index":  59,
-                                                            "order":  37,
-                                                            "text":  "user_vsc_showdisktemp",
-                                                            "type":  "bool",
-                                                            "value":  true
-                                                        },
-                                       "showfans":  {
-                                                        "condition":  "showsensors.value == true",
-                                                        "index":  55,
-                                                        "order":  38,
-                                                        "text":  "user_vsc_showfans",
-                                                        "type":  "bool",
-                                                        "value":  true
-                                                    },
-                                       "showforecast":  {
-                                                            "condition":  "showweather.value == true",
-                                                            "index":  36,
-                                                            "order":  39,
-                                                            "text":  "user_vsc_showforecast",
-                                                            "type":  "bool",
-                                                            "value":  true
-                                                        },
-                                       "showfreq":  {
-                                                        "condition":  "showsensors.value == true",
-                                                        "index":  52,
-                                                        "order":  40,
-                                                        "text":  "user_vsc_showfreq",
-                                                        "type":  "bool",
-                                                        "value":  true
-                                                    },
-                                       "showgpu":  {
-                                                       "index":  48,
-                                                       "order":  41,
-                                                       "text":  "user_vsc_showgpu",
-                                                       "type":  "bool",
-                                                       "value":  true
-                                                   },
-                                       "showgpuname":  {
-                                                           "condition":  "showsysinfo.value == true",
-                                                           "index":  69,
-                                                           "order":  42,
-                                                           "text":  "user_vsc_showgpuname",
-                                                           "type":  "bool",
-                                                           "value":  true
-                                                       },
-                                       "showgreeting":  {
-                                                            "index":  30,
-                                                            "order":  43,
-                                                            "text":  "user_vsc_showgreeting",
-                                                            "type":  "bool",
-                                                            "value":  false
-                                                        },
-                                       "showhost":  {
-                                                        "condition":  "showsysinfo.value == true",
-                                                        "index":  66,
-                                                        "order":  44,
-                                                        "text":  "user_vsc_showhost",
-                                                        "type":  "bool",
-                                                        "value":  true
-                                                    },
-                                       "showlivedot":  {
-                                                           "condition":  "showclock.value == true",
-                                                           "index":  23,
-                                                           "order":  45,
-                                                           "text":  "user_vsc_showlivedot",
-                                                           "type":  "bool",
-                                                           "value":  false
-                                                       },
-                                       "showmusic":  {
-                                                         "index":  38,
-                                                         "order":  46,
-                                                         "text":  "user_vsc_showmusic",
-                                                         "type":  "bool",
-                                                         "value":  true
-                                                     },
-                                       "mediasource":  {
-                                                           "order":  47,
-                                                           "text":  "ui_vsc_mediasource",
-                                                           "type":  "combo",
-                                                           "value":  "auto",
-                                                           "condition":  "showmusic.value == true",
-                                                           "options":  [
-                                                                           {
-                                                                               "label":  "ui_vsc_mediasource_auto",
-                                                                               "value":  "auto"
-                                                                           },
-                                                                           {
-                                                                               "label":  "ui_vsc_mediasource_spotify",
-                                                                               "value":  "spotify"
-                                                                           },
-                                                                           {
-                                                                               "label":  "ui_vsc_mediasource_all",
-                                                                               "value":  "all"
-                                                                           }
-                                                                       ]
-                                                       },
-                                       "showname":  {
-                                                        "condition":  "showgreeting.value == true",
-                                                        "index":  31,
-                                                        "order":  48,
-                                                        "text":  "user_vsc_showname",
-                                                        "type":  "bool",
-                                                        "value":  false
-                                                    },
-                                       "shownetwork":  {
-                                                           "index":  60,
-                                                           "order":  49,
-                                                           "text":  "user_vsc_shownetwork",
-                                                           "type":  "bool",
-                                                           "value":  true
-                                                       },
-                                       "showos":  {
-                                                      "condition":  "showsysinfo.value == true",
-                                                      "index":  67,
-                                                      "order":  50,
-                                                      "text":  "user_vsc_showos",
-                                                      "type":  "bool",
-                                                      "value":  true
-                                                  },
-                                       "showping":  {
-                                                        "condition":  "shownetwork.value == true",
-                                                        "index":  61,
-                                                        "order":  51,
-                                                        "text":  "user_vsc_showping",
-                                                        "type":  "bool",
-                                                        "value":  true
-                                                    },
-                                       "showram":  {
-                                                       "index":  47,
-                                                       "order":  52,
-                                                       "text":  "user_vsc_showram",
-                                                       "type":  "bool",
-                                                       "value":  true
-                                                   },
-                                       "showres":  {
-                                                       "condition":  "showsysinfo.value == true",
-                                                       "index":  70,
-                                                       "order":  53,
-                                                       "text":  "user_vsc_showres",
-                                                       "type":  "bool",
-                                                       "value":  true
-                                                   },
-                                       "showseconds":  {
-                                                           "condition":  "showclock.value == true",
-                                                           "index":  22,
-                                                           "order":  54,
-                                                           "text":  "user_vsc_showseconds",
-                                                           "type":  "bool",
-                                                           "value":  true
-                                                       },
-                                       "showsensors":  {
-                                                           "index":  49,
-                                                           "order":  55,
-                                                           "text":  "user_vsc_showsensors",
-                                                           "type":  "bool",
-                                                           "value":  true
-                                                       },
-                                       "showsun":  {
-                                                       "condition":  "showweather.value == true",
-                                                       "index":  37,
-                                                       "order":  56,
-                                                       "text":  "user_vsc_showsun",
-                                                       "type":  "bool",
-                                                       "value":  true
-                                                   },
-                                       "showsysinfo":  {
-                                                           "index":  65,
-                                                           "order":  57,
-                                                           "text":  "user_vsc_showsysinfo",
-                                                           "type":  "bool",
-                                                           "value":  true
-                                                       },
-                                       "showtemps":  {
-                                                         "condition":  "showsensors.value == true",
-                                                         "index":  51,
-                                                         "order":  58,
-                                                         "text":  "user_vsc_showtemps",
-                                                         "type":  "bool",
-                                                         "value":  true
-                                                     },
-                                       "showtop":  {
-                                                       "index":  62,
-                                                       "order":  59,
-                                                       "text":  "user_vsc_showtop",
-                                                       "type":  "bool",
-                                                       "value":  true
-                                                   },
-                                       "showuptime":  {
-                                                          "condition":  "showsysinfo.value == true",
-                                                          "index":  71,
-                                                          "order":  60,
-                                                          "text":  "user_vsc_showuptime",
-                                                          "type":  "bool",
-                                                          "value":  true
-                                                      },
-                                       "showvram":  {
-                                                        "condition":  "showsensors.value == true",
-                                                        "index":  53,
-                                                        "order":  61,
-                                                        "text":  "user_vsc_showvram",
-                                                        "type":  "bool",
-                                                        "value":  true
-                                                    },
-                                       "showwarning":  {
-                                                           "index":  77,
-                                                           "order":  62,
-                                                           "text":  "user_vsc_showwarning",
-                                                           "type":  "bool",
-                                                           "value":  true
-                                                       },
-                                       "showweather":  {
-                                                           "index":  34,
-                                                           "order":  63,
-                                                           "text":  "user_vsc_showweather",
-                                                           "type":  "bool",
-                                                           "value":  true
-                                                       },
-                                       "showweek":  {
-                                                        "condition":  "showdate.value == true",
-                                                        "index":  28,
-                                                        "order":  64,
-                                                        "text":  "user_vsc_showweek",
-                                                        "type":  "bool",
-                                                        "value":  true
-                                                    },
-                                       "showyear":  {
-                                                        "condition":  "showdate.value == true",
-                                                        "index":  27,
-                                                        "order":  65,
-                                                        "text":  "user_vsc_showyear",
-                                                        "type":  "bool",
-                                                        "value":  true
-                                                    },
-                                       "snapgrid":  {
-                                                        "condition":  "editmode.value == true",
-                                                        "index":  75,
-                                                        "order":  66,
-                                                        "text":  "user_vsc_snapgrid",
-                                                        "type":  "bool",
-                                                        "value":  true
-                                                    },
-                                       "theme":  {
-                                                     "index":  2,
-                                                     "options":  [
-                                                                     {
-                                                                         "label":  "user_vsc_theme_editorial",
-                                                                         "value":  "editorial"
-                                                                     },
-                                                                     {
-                                                                         "label":  "user_vsc_theme_dark",
-                                                                         "value":  "dark"
-                                                                     },
-                                                                     {
-                                                                         "label":  "user_vsc_theme_light",
-                                                                         "value":  "light"
-                                                                     },
-                                                                     {
-                                                                         "label":  "user_vsc_theme_neon",
-                                                                         "value":  "neon"
-                                                                     },
-                                                                     {
-                                                                         "label":  "user_vsc_theme_glass",
-                                                                         "value":  "glass"
-                                                                     },
-                                                                     {
-                                                                         "label":  "user_vsc_theme_amoled",
-                                                                         "value":  "amoled"
-                                                                     }
-                                                                 ],
-                                                     "order":  67,
-                                                     "text":  "user_vsc_theme",
-                                                     "type":  "combo",
-                                                     "value":  "editorial"
-                                                 },
-                                       "topcount":  {
-                                                        "condition":  "showtop.value == true",
-                                                        "index":  64,
-                                                        "max":  8,
-                                                        "min":  3,
-                                                        "order":  68,
-                                                        "step":  1,
-                                                        "text":  "user_vsc_topcount",
-                                                        "type":  "slider",
-                                                        "value":  5
-                                                    },
-                                       "toptype":  {
-                                                       "condition":  "showtop.value == true",
-                                                       "index":  63,
-                                                       "options":  [
-                                                                       {
-                                                                           "label":  "user_vsc_toptype_both",
-                                                                           "value":  "both"
-                                                                       },
-                                                                       {
-                                                                           "label":  "user_vsc_toptype_cpu",
-                                                                           "value":  "cpu"
-                                                                       },
-                                                                       {
-                                                                           "label":  "user_vsc_toptype_ram",
-                                                                           "value":  "ram"
-                                                                       }
-                                                                   ],
-                                                       "order":  69,
-                                                       "text":  "user_vsc_toptype",
-                                                       "type":  "combo",
-                                                       "value":  "both"
-                                                   },
-                                       "ui_sec_appearance":  {
-                                                                 "index":  0,
-                                                                 "order":  70,
-                                                                 "text":  "user_sec_appearance",
-                                                                 "type":  "text",
-                                                                 "value":  ""
-                                                             },
-                                       "ui_sec_bg":  {
-                                                         "index":  11,
-                                                         "order":  71,
-                                                         "text":  "user_sec_bg",
-                                                         "type":  "text",
-                                                         "value":  ""
-                                                     },
-                                       "ui_sec_clock":  {
-                                                            "index":  18,
-                                                            "order":  72,
-                                                            "text":  "user_sec_clock",
-                                                            "type":  "text",
-                                                            "value":  ""
-                                                        },
-                                       "ui_sec_layout":  {
-                                                             "index":  72,
-                                                             "order":  73,
-                                                             "text":  "user_sec_layout",
-                                                             "type":  "text",
-                                                             "value":  ""
-                                                         },
-                                       "ui_sec_media":  {
-                                                            "index":  33,
-                                                            "order":  74,
-                                                            "text":  "user_sec_media",
-                                                            "type":  "text",
-                                                            "value":  ""
-                                                        },
-                                       "ui_sec_perf":  {
-                                                           "index":  45,
-                                                           "order":  75,
-                                                           "text":  "user_sec_perf",
-                                                           "type":  "text",
-                                                           "value":  ""
-                                                       },
-                                       "uiscale":  {
-                                                       "index":  7,
-                                                       "max":  150,
-                                                       "min":  50,
-                                                       "order":  76,
-                                                       "step":  5,
-                                                       "text":  "user_vsc_uiscale",
-                                                       "type":  "slider",
-                                                       "value":  100
-                                                   },
-                                       "use24h":  {
-                                                      "condition":  "showclock.value == true",
-                                                      "index":  21,
-                                                      "order":  77,
-                                                      "text":  "user_vsc_use24h",
-                                                      "type":  "bool",
-                                                      "value":  true
-                                                  },
-                                       "weathercity":  {
-                                                           "condition":  "showweather.value == true",
-                                                           "index":  35,
-                                                           "order":  78,
-                                                           "text":  "user_vsc_weathercity",
-                                                           "type":  "textinput",
-                                                           "value":  ""
-                                                       }
-                                   },
-                    "supportsaudioprocessing":  true
-                },
-    "preview":  "preview.jpg",
-    "ratingsex":  "none",
-    "ratingviolence":  "none",
-    "tags":  [
-                 "Technology"
-             ],
-    "title":  "Deskbar",
-    "type":  "web",
-    "version":  1,
-    "visibility":  "public",
-    "workshopurl":  "steam://url/CommunityFilePage/3866577850"
+  "contentrating": "Everyone",
+  "description": "Includes:\n- Clock & date\n- Auto weather (or set your own city)\n- Music player with seekbar and audio bars\n- 5 layouts\n- Custom image, GIF, or video background\n\nFor PC stats, temps, and Spotify buttons:\nDownload Deskbar.zip from https://github.com/Fluffez/deskbar/releases/latest, extract it, and run SETUP.cmd once.\nTo remove it: run helper\\uninstall.cmd.",
+  "file": "index.html",
+  "general": {
+    "localization": {
+      "en-us": {
+        "user_sec_appearance": "━━ APPEARANCE ━━",
+        "user_sec_bg": "━━ BACKGROUND ━━",
+        "user_sec_clock": "━━ CLOCK & DATE ━━",
+        "user_sec_layout": "━━ LAYOUT & SYSTEM ━━",
+        "user_sec_media": "━━ WEATHER & MEDIA ━━",
+        "user_sec_perf": "━━ SYSTEM & SENSORS ━━",
+        "user_vsc_accentcolor": "Accent color",
+        "user_vsc_accentcolor2": "Secondary color",
+        "user_vsc_analognumbers": "Analog dial numbers",
+        "user_vsc_audiogain": "EQ sensitivity (%)",
+        "user_vsc_audioheight": "EQ bar height (%)",
+        "user_vsc_autofit": "Auto-fit to screen",
+        "user_vsc_backgrounddim": "Dim background (%)",
+        "user_vsc_backgroundimage": "Background image / video (MP4, WebM, GIF)",
+        "user_vsc_bgfit": "Background fit",
+        "user_vsc_bgfit_contain": "Contain (fit inside)",
+        "user_vsc_bgfit_cover": "Cover (fill & crop)",
+        "user_vsc_bgfit_fill": "Stretch (100%)",
+        "user_vsc_bgpos": "Background position",
+        "user_vsc_bgpos_bottom": "Bottom",
+        "user_vsc_bgpos_center": "Center",
+        "user_vsc_bgpos_left": "Left",
+        "user_vsc_bgpos_right": "Right",
+        "user_vsc_bgpos_top": "Top",
+        "user_vsc_bgzoom": "Background zoom (%)",
+        "user_vsc_cardopacity": "Card opacity (%)",
+        "user_vsc_clockstyle": "Clock style",
+        "user_vsc_clockstyle_analog": "Analog",
+        "user_vsc_clockstyle_both": "Both",
+        "user_vsc_clockstyle_digital": "Digital",
+        "user_vsc_customname": "Custom name",
+        "user_vsc_dateformat": "Date format",
+        "user_vsc_dateformat_dmy": "DD / MM / YYYY",
+        "user_vsc_dateformat_full": "Full text (Wednesday 30 December)",
+        "user_vsc_dateformat_mdy": "MM / DD / YYYY",
+        "user_vsc_dateformat_ymd": "YYYY / MM / DD",
+        "user_vsc_editmode": "Edit mode (drag widgets)",
+        "user_vsc_fansactive": "Only active fans",
+        "user_vsc_filmgrain": "Film grain (3.5%)",
+        "user_vsc_font": "Font",
+        "user_vsc_font_bahn": "Bahnschrift (squared)",
+        "user_vsc_font_cascadia": "Cascadia Code (technical)",
+        "user_vsc_font_consolas": "Consolas (monospace)",
+        "user_vsc_font_geist": "Geist (editorial)",
+        "user_vsc_font_georgia": "Georgia (elegant)",
+        "user_vsc_font_minecraft": "Minecraft (pixel)",
+        "user_vsc_font_segoe": "Segoe UI (modern)",
+        "user_vsc_gridsize": "Grid size (px)",
+        "user_vsc_kineticintro": "Kinetic text intro",
+        "user_vsc_language": "Language",
+        "user_vsc_language_auto": "Automatic",
+        "user_vsc_language_en": "English",
+        "user_vsc_language_it": "Italiano",
+        "user_vsc_language_tr": "Türkçe",
+        "user_vsc_layout_bento": "Bento (3-Column)",
+        "user_vsc_layout_cinema": "Cinema (Bottom Bar)",
+        "user_vsc_layout_leftdock": "Left Dock (Wide Desktop)",
+        "user_vsc_layout_reversed": "Mirrored (Swapped)",
+        "user_vsc_layout_rightdock": "Right Dock (Wide Desktop)",
+        "user_vsc_layoutpreset": "Layout template",
+        "user_vsc_mediasource": "Media source priority",
+        "user_vsc_mediasource_all": "Any playing app",
+        "user_vsc_mediasource_auto": "Spotify first (fallback: YT / browser)",
+        "user_vsc_mediasource_spotify": "Spotify only",
+        "user_vsc_musiccolors": "Match album art colors",
+        "user_vsc_musichideidle": "Hide when idle",
+        "user_vsc_nightdim": "Night dimming",
+        "user_vsc_nightfrom": "Start hour",
+        "user_vsc_nightlevel": "Dim strength (%)",
+        "user_vsc_nightto": "End hour",
+        "user_vsc_sensorshideidle": "Hide when LHM offline",
+        "user_vsc_showaudio": "Audio visualizer bars",
+        "user_vsc_showclock": "Clock",
+        "user_vsc_showcores": "Per-core bars",
+        "user_vsc_showcpu": "CPU gauge",
+        "user_vsc_showcpuname": "Processor",
+        "user_vsc_showdate": "Date",
+        "user_vsc_showdayofyear": "Day of year",
+        "user_vsc_showdiskio": "Read / write speed",
+        "user_vsc_showdisks": "Drives",
+        "user_vsc_showdisktemp": "Drive temperature",
+        "user_vsc_showfans": "Fans",
+        "user_vsc_showforecast": "5-day forecast",
+        "user_vsc_showfreq": "Clocks & power",
+        "user_vsc_showgpu": "GPU gauge",
+        "user_vsc_showgpuname": "Graphics card",
+        "user_vsc_showgreeting": "Greeting",
+        "user_vsc_showhost": "Computer name",
+        "user_vsc_showlivedot": "Clock accent dot",
+        "user_vsc_showmusic": "Now playing",
+        "user_vsc_showname": "Include name",
+        "user_vsc_shownetwork": "Network",
+        "user_vsc_showos": "Operating system",
+        "user_vsc_showping": "Ping latency",
+        "user_vsc_showram": "RAM gauge",
+        "user_vsc_showres": "Resolution",
+        "user_vsc_showseconds": "Show seconds",
+        "user_vsc_showsensors": "Sensors (LHM)",
+        "user_vsc_showsun": "Sunrise / sunset",
+        "user_vsc_showsysinfo": "System info",
+        "user_vsc_showtemps": "Temperatures",
+        "user_vsc_showtop": "Top processes",
+        "user_vsc_showuptime": "Uptime",
+        "user_vsc_showvram": "Video memory (VRAM)",
+        "user_vsc_showwarning": "Helper offline notice",
+        "user_vsc_showweather": "Weather",
+        "user_vsc_showweek": "Week number",
+        "user_vsc_showyear": "Show year",
+        "user_vsc_snapgrid": "Snap to grid",
+        "user_vsc_spotifyonly": "Spotify only (ignore browser/YT)",
+        "user_vsc_theme": "Theme",
+        "user_vsc_theme_amoled": "AMOLED (pure black)",
+        "user_vsc_theme_dark": "Dark",
+        "user_vsc_theme_editorial": "Editorial Charcoal",
+        "user_vsc_theme_glass": "Glass",
+        "user_vsc_theme_light": "Light",
+        "user_vsc_theme_neon": "Neon",
+        "user_vsc_topcount": "Row count",
+        "user_vsc_toptype": "Process list",
+        "user_vsc_toptype_both": "CPU and RAM",
+        "user_vsc_toptype_cpu": "CPU only",
+        "user_vsc_toptype_ram": "RAM only",
+        "user_vsc_uiscale": "UI scale (%)",
+        "user_vsc_use24h": "24-hour format",
+        "user_vsc_weathercity": "City"
+      },
+      "it-it": {
+        "user_sec_appearance": "━━ APPEARANCE ━━",
+        "user_sec_bg": "━━ BACKGROUND ━━",
+        "user_sec_clock": "━━ CLOCK & DATE ━━",
+        "user_sec_layout": "━━ LAYOUT & SYSTEM ━━",
+        "user_sec_media": "━━ WEATHER & MEDIA ━━",
+        "user_sec_perf": "━━ SYSTEM & SENSORS ━━",
+        "user_vsc_accentcolor": "Colore principale",
+        "user_vsc_accentcolor2": "Colore secondario",
+        "user_vsc_analognumbers": "&nbsp;&nbsp;Numeri sul quadrante analogico",
+        "user_vsc_audiogain": "Sensibilità EQ (%)",
+        "user_vsc_audioheight": "Altezza barre EQ (%)",
+        "user_vsc_autofit": "&nbsp;&nbsp;Adatta automaticamente allo schermo",
+        "user_vsc_backgrounddim": "&nbsp;&nbsp;Oscura sfondo (%)",
+        "user_vsc_backgroundimage": "Immagine / video di sfondo (MP4, WebM, GIF)",
+        "user_vsc_bgfit": "Background fit",
+        "user_vsc_bgfit_contain": "Contain (fit inside)",
+        "user_vsc_bgfit_cover": "Cover (fill & crop)",
+        "user_vsc_bgfit_fill": "Stretch (100%)",
+        "user_vsc_bgpos": "Background position",
+        "user_vsc_bgpos_bottom": "Bottom",
+        "user_vsc_bgpos_center": "Center",
+        "user_vsc_bgpos_left": "Left",
+        "user_vsc_bgpos_right": "Right",
+        "user_vsc_bgpos_top": "Top",
+        "user_vsc_bgzoom": "Background zoom (%)",
+        "user_vsc_cardopacity": "OpacitÃ  riquadri (%)",
+        "user_vsc_clockstyle": "&nbsp;&nbsp;Stile",
+        "user_vsc_clockstyle_analog": "Analogico",
+        "user_vsc_clockstyle_both": "Entrambi",
+        "user_vsc_clockstyle_digital": "Digitale",
+        "user_vsc_customname": "&nbsp;&nbsp;Nome (vuoto = account Windows)",
+        "user_vsc_dateformat": "Date format",
+        "user_vsc_dateformat_dmy": "DD / MM / YYYY",
+        "user_vsc_dateformat_full": "Full text (Wednesday 30 December)",
+        "user_vsc_dateformat_mdy": "MM / DD / YYYY",
+        "user_vsc_dateformat_ymd": "YYYY / MM / DD",
+        "user_vsc_editmode": "<b>ModalitÃ  modifica</b> (sposta e ridimensiona i widget)",
+        "user_vsc_fansactive": "&nbsp;&nbsp;&nbsp;&nbsp;Solo ventole che girano",
+        "user_vsc_filmgrain": "Film grain (3.5%)",
+        "user_vsc_font": "Carattere",
+        "user_vsc_font_bahn": "Bahnschrift (squadrato)",
+        "user_vsc_font_cascadia": "Cascadia Code (tecnico)",
+        "user_vsc_font_consolas": "Consolas (monospazio)",
+        "user_vsc_font_geist": "Geist (editorial)",
+        "user_vsc_font_georgia": "Georgia (elegante)",
+        "user_vsc_font_minecraft": "Minecraft (pixel)",
+        "user_vsc_font_segoe": "Segoe UI (moderno)",
+        "user_vsc_gridsize": "&nbsp;&nbsp;Passo griglia (px)",
+        "user_vsc_kineticintro": "Kinetic text intro",
+        "user_vsc_language": "<b>Lingua</b>",
+        "user_vsc_language_auto": "Automatica",
+        "user_vsc_language_en": "English",
+        "user_vsc_language_it": "Italiano",
+        "user_vsc_language_tr": "Türkçe",
+        "user_vsc_layout_bento": "Bento (3-Column)",
+        "user_vsc_layout_cinema": "Cinema (Bottom Bar)",
+        "user_vsc_layout_leftdock": "Left Dock (Wide Desktop)",
+        "user_vsc_layout_reversed": "Mirrored (Swapped)",
+        "user_vsc_layout_rightdock": "Right Dock (Wide Desktop)",
+        "user_vsc_layoutpreset": "Layout template",
+        "user_vsc_mediasource": "Media source priority",
+        "user_vsc_mediasource_all": "Any playing app",
+        "user_vsc_mediasource_auto": "Spotify first (fallback: YT / browser)",
+        "user_vsc_mediasource_spotify": "Spotify only",
+        "user_vsc_musiccolors": "&nbsp;&nbsp;Colori dalla copertina",
+        "user_vsc_musichideidle": "&nbsp;&nbsp;Nascondi quando non suona niente",
+        "user_vsc_nightdim": "Attenua di notte",
+        "user_vsc_nightfrom": "&nbsp;&nbsp;Dalle ore",
+        "user_vsc_nightlevel": "&nbsp;&nbsp;IntensitÃ  (%)",
+        "user_vsc_nightto": "&nbsp;&nbsp;Alle ore",
+        "user_vsc_sensorshideidle": "Nascondi se LHM offline",
+        "user_vsc_showaudio": "<b>Barre audio</b>",
+        "user_vsc_showclock": "<b>Orologio</b>",
+        "user_vsc_showcores": "&nbsp;&nbsp;Carico per core",
+        "user_vsc_showcpu": "<b>Prestazioni</b>: CPU",
+        "user_vsc_showcpuname": "&nbsp;&nbsp;Processore",
+        "user_vsc_showdate": "<b>Data</b>",
+        "user_vsc_showdayofyear": "Giorno dell'anno",
+        "user_vsc_showdiskio": "&nbsp;&nbsp;VelocitÃ  lettura / scrittura",
+        "user_vsc_showdisks": "<b>Dischi</b>",
+        "user_vsc_showdisktemp": "&nbsp;&nbsp;Temperatura dischi",
+        "user_vsc_showfans": "&nbsp;&nbsp;Ventole",
+        "user_vsc_showforecast": "&nbsp;&nbsp;Previsioni prossimi giorni",
+        "user_vsc_showfreq": "&nbsp;&nbsp;Frequenze e consumi",
+        "user_vsc_showgpu": "<b>Prestazioni</b>: GPU",
+        "user_vsc_showgpuname": "&nbsp;&nbsp;Scheda video",
+        "user_vsc_showgreeting": "<b>Saluto</b>",
+        "user_vsc_showhost": "&nbsp;&nbsp;Nome computer",
+        "user_vsc_showlivedot": "Punto accento orologio",
+        "user_vsc_showmusic": "<b>Musica</b> (Spotify e altri)",
+        "user_vsc_showname": "&nbsp;&nbsp;Con il nome",
+        "user_vsc_shownetwork": "<b>Rete</b>",
+        "user_vsc_showos": "&nbsp;&nbsp;Sistema operativo",
+        "user_vsc_showping": "&nbsp;&nbsp;Ping",
+        "user_vsc_showram": "<b>Prestazioni</b>: RAM",
+        "user_vsc_showres": "&nbsp;&nbsp;Risoluzione",
+        "user_vsc_showseconds": "&nbsp;&nbsp;Mostra secondi",
+        "user_vsc_showsensors": "<b>Sensori</b> (LibreHardwareMonitor)",
+        "user_vsc_showsun": "&nbsp;&nbsp;Alba e tramonto",
+        "user_vsc_showsysinfo": "<b>Sistema</b>",
+        "user_vsc_showtemps": "&nbsp;&nbsp;Temperature",
+        "user_vsc_showtop": "<b>Programmi più pesanti</b>",
+        "user_vsc_showuptime": "&nbsp;&nbsp;Acceso da",
+        "user_vsc_showvram": "&nbsp;&nbsp;Memoria video",
+        "user_vsc_showwarning": "Avviso helper non attivo",
+        "user_vsc_showweather": "<b>Meteo</b>",
+        "user_vsc_showweek": "Numero settimana",
+        "user_vsc_showyear": "&nbsp;&nbsp;Con l'anno",
+        "user_vsc_snapgrid": "&nbsp;&nbsp;Griglia magnetica",
+        "user_vsc_spotifyonly": "Spotify only (ignore browser/YT)",
+        "user_vsc_theme": "<b>Tema</b>",
+        "user_vsc_theme_amoled": "AMOLED (nero puro)",
+        "user_vsc_theme_dark": "Scuro",
+        "user_vsc_theme_editorial": "Editorial Charcoal",
+        "user_vsc_theme_glass": "Vetro",
+        "user_vsc_theme_light": "Chiaro",
+        "user_vsc_theme_neon": "Neon",
+        "user_vsc_topcount": "&nbsp;&nbsp;Quanti programmi",
+        "user_vsc_toptype": "&nbsp;&nbsp;Mostra",
+        "user_vsc_toptype_both": "CPU e RAM",
+        "user_vsc_toptype_cpu": "Solo CPU",
+        "user_vsc_toptype_ram": "Solo RAM",
+        "user_vsc_uiscale": "Dimensione interfaccia (%)",
+        "user_vsc_use24h": "&nbsp;&nbsp;Formato 24 ore",
+        "user_vsc_weathercity": "&nbsp;&nbsp;CittÃ "
+      }
+    },
+    "properties": {
+      "ui_sec_appearance": {
+        "index": 69,
+        "order": 0,
+        "text": "user_sec_appearance",
+        "type": "text",
+        "value": ""
+      },
+      "language": {
+        "index": 18,
+        "options": [
+          {
+            "label": "user_vsc_language_auto",
+            "value": "auto"
+          },
+          {
+            "label": "user_vsc_language_it",
+            "value": "it"
+          },
+          {
+            "label": "user_vsc_language_en",
+            "value": "en"
+          },
+          {
+            "label": "user_vsc_language_tr",
+            "value": "tr"
+          }
+        ],
+        "order": 1,
+        "text": "user_vsc_language",
+        "type": "combo",
+        "value": "en"
+      },
+      "theme": {
+        "index": 66,
+        "options": [
+          {
+            "label": "user_vsc_theme_editorial",
+            "value": "editorial"
+          },
+          {
+            "label": "user_vsc_theme_dark",
+            "value": "dark"
+          },
+          {
+            "label": "user_vsc_theme_light",
+            "value": "light"
+          },
+          {
+            "label": "user_vsc_theme_neon",
+            "value": "neon"
+          },
+          {
+            "label": "user_vsc_theme_glass",
+            "value": "glass"
+          },
+          {
+            "label": "user_vsc_theme_amoled",
+            "value": "amoled"
+          }
+        ],
+        "order": 2,
+        "text": "user_vsc_theme",
+        "type": "combo",
+        "value": "editorial"
+      },
+      "accentcolor": {
+        "index": 0,
+        "order": 3,
+        "text": "user_vsc_accentcolor",
+        "type": "color",
+        "value": "0.604 0.42 1"
+      },
+      "accentcolor2": {
+        "index": 1,
+        "order": 4,
+        "text": "user_vsc_accentcolor2",
+        "type": "color",
+        "value": "0.769 0.769 0.769"
+      },
+      "font": {
+        "index": 15,
+        "options": [
+          {
+            "label": "user_vsc_font_geist",
+            "value": "geist"
+          },
+          {
+            "label": "user_vsc_font_segoe",
+            "value": "segoe"
+          },
+          {
+            "label": "user_vsc_font_bahn",
+            "value": "bahn"
+          },
+          {
+            "label": "user_vsc_font_cascadia",
+            "value": "cascadia"
+          },
+          {
+            "label": "user_vsc_font_consolas",
+            "value": "consolas"
+          },
+          {
+            "label": "user_vsc_font_georgia",
+            "value": "georgia"
+          },
+          {
+            "label": "user_vsc_font_minecraft",
+            "value": "minecraft"
+          }
+        ],
+        "order": 5,
+        "text": "user_vsc_font",
+        "type": "combo",
+        "value": "geist"
+      },
+      "cardopacity": {
+        "index": 8,
+        "max": 300,
+        "min": 0,
+        "order": 6,
+        "step": 10,
+        "text": "user_vsc_cardopacity",
+        "type": "slider",
+        "value": 100
+      },
+      "uiscale": {
+        "index": 75,
+        "max": 150,
+        "min": 50,
+        "order": 7,
+        "step": 5,
+        "text": "user_vsc_uiscale",
+        "type": "slider",
+        "value": 100
+      },
+      "autofit": {
+        "index": 5,
+        "order": 8,
+        "text": "user_vsc_autofit",
+        "type": "bool",
+        "value": true
+      },
+      "filmgrain": {
+        "index": 14,
+        "order": 9,
+        "text": "user_vsc_filmgrain",
+        "type": "bool",
+        "value": true
+      },
+      "kineticintro": {
+        "index": 17,
+        "order": 10,
+        "text": "user_vsc_kineticintro",
+        "type": "bool",
+        "value": true
+      },
+      "ui_sec_bg": {
+        "index": 70,
+        "order": 11,
+        "text": "user_sec_bg",
+        "type": "text",
+        "value": ""
+      },
+      "backgroundimage": {
+        "index": 7,
+        "order": 12,
+        "text": "user_vsc_backgroundimage",
+        "type": "file",
+        "value": ""
+      },
+      "backgrounddim": {
+        "index": 6,
+        "max": 100,
+        "min": 0,
+        "order": 13,
+        "step": 5,
+        "text": "user_vsc_backgrounddim",
+        "type": "slider",
+        "value": 15
+      },
+      "nightdim": {
+        "index": 22,
+        "order": 14,
+        "text": "user_vsc_nightdim",
+        "type": "bool",
+        "value": false
+      },
+      "nightfrom": {
+        "condition": "nightdim.value == true",
+        "index": 23,
+        "max": 23,
+        "min": 0,
+        "order": 15,
+        "step": 1,
+        "text": "user_vsc_nightfrom",
+        "type": "slider",
+        "value": 23
+      },
+      "nightto": {
+        "condition": "nightdim.value == true",
+        "index": 25,
+        "max": 23,
+        "min": 0,
+        "order": 16,
+        "step": 1,
+        "text": "user_vsc_nightto",
+        "type": "slider",
+        "value": 7
+      },
+      "nightlevel": {
+        "condition": "nightdim.value == true",
+        "index": 24,
+        "max": 90,
+        "min": 10,
+        "order": 17,
+        "step": 5,
+        "text": "user_vsc_nightlevel",
+        "type": "slider",
+        "value": 50
+      },
+      "ui_sec_clock": {
+        "index": 71,
+        "order": 18,
+        "text": "user_sec_clock",
+        "type": "text",
+        "value": ""
+      },
+      "showclock": {
+        "index": 28,
+        "order": 19,
+        "text": "user_vsc_showclock",
+        "type": "bool",
+        "value": true
+      },
+      "clockstyle": {
+        "condition": "showclock.value == true",
+        "index": 9,
+        "options": [
+          {
+            "label": "user_vsc_clockstyle_digital",
+            "value": "digital"
+          },
+          {
+            "label": "user_vsc_clockstyle_analog",
+            "value": "analog"
+          },
+          {
+            "label": "user_vsc_clockstyle_both",
+            "value": "both"
+          }
+        ],
+        "order": 20,
+        "text": "user_vsc_clockstyle",
+        "type": "combo",
+        "value": "digital"
+      },
+      "use24h": {
+        "condition": "showclock.value == true",
+        "index": 76,
+        "order": 21,
+        "text": "user_vsc_use24h",
+        "type": "bool",
+        "value": true
+      },
+      "showseconds": {
+        "condition": "showclock.value == true",
+        "index": 53,
+        "order": 22,
+        "text": "user_vsc_showseconds",
+        "type": "bool",
+        "value": true
+      },
+      "showlivedot": {
+        "condition": "showclock.value == true",
+        "index": 44,
+        "order": 23,
+        "text": "user_vsc_showlivedot",
+        "type": "bool",
+        "value": false
+      },
+      "analognumbers": {
+        "condition": "showclock.value == true && clockstyle.value != 'digital'",
+        "index": 2,
+        "order": 24,
+        "text": "user_vsc_analognumbers",
+        "type": "bool",
+        "value": true
+      },
+      "showdate": {
+        "index": 32,
+        "order": 25,
+        "text": "user_vsc_showdate",
+        "type": "bool",
+        "value": true
+      },
+      "dateformat": {
+        "condition": "showdate.value == true",
+        "index": 11,
+        "options": [
+          {
+            "label": "user_vsc_dateformat_dmy",
+            "value": "dmy"
+          },
+          {
+            "label": "user_vsc_dateformat_mdy",
+            "value": "mdy"
+          },
+          {
+            "label": "user_vsc_dateformat_ymd",
+            "value": "ymd"
+          },
+          {
+            "label": "user_vsc_dateformat_full",
+            "value": "full"
+          }
+        ],
+        "order": 26,
+        "text": "user_vsc_dateformat",
+        "type": "combo",
+        "value": "dmy"
+      },
+      "showyear": {
+        "condition": "showdate.value == true",
+        "index": 64,
+        "order": 27,
+        "text": "user_vsc_showyear",
+        "type": "bool",
+        "value": true
+      },
+      "showweek": {
+        "condition": "showdate.value == true",
+        "index": 63,
+        "order": 28,
+        "text": "user_vsc_showweek",
+        "type": "bool",
+        "value": true
+      },
+      "showdayofyear": {
+        "condition": "showdate.value == true",
+        "index": 33,
+        "order": 29,
+        "text": "user_vsc_showdayofyear",
+        "type": "bool",
+        "value": true
+      },
+      "showgreeting": {
+        "index": 42,
+        "order": 30,
+        "text": "user_vsc_showgreeting",
+        "type": "bool",
+        "value": false
+      },
+      "showname": {
+        "condition": "showgreeting.value == true",
+        "index": 47,
+        "order": 31,
+        "text": "user_vsc_showname",
+        "type": "bool",
+        "value": false
+      },
+      "customname": {
+        "condition": "showgreeting.value == true && showname.value == true",
+        "index": 10,
+        "order": 32,
+        "text": "user_vsc_customname",
+        "type": "textinput",
+        "value": ""
+      },
+      "ui_sec_media": {
+        "index": 73,
+        "order": 33,
+        "text": "user_sec_media",
+        "type": "text",
+        "value": ""
+      },
+      "showweather": {
+        "index": 62,
+        "order": 34,
+        "text": "user_vsc_showweather",
+        "type": "bool",
+        "value": true
+      },
+      "weathercity": {
+        "condition": "showweather.value == true",
+        "index": 77,
+        "order": 35,
+        "text": "user_vsc_weathercity",
+        "type": "textinput",
+        "value": ""
+      },
+      "showforecast": {
+        "condition": "showweather.value == true",
+        "index": 38,
+        "order": 36,
+        "text": "user_vsc_showforecast",
+        "type": "bool",
+        "value": true
+      },
+      "showsun": {
+        "condition": "showweather.value == true",
+        "index": 55,
+        "order": 37,
+        "text": "user_vsc_showsun",
+        "type": "bool",
+        "value": true
+      },
+      "showmusic": {
+        "index": 45,
+        "order": 38,
+        "text": "user_vsc_showmusic",
+        "type": "bool",
+        "value": true
+      },
+      "mediasource": {
+        "condition": "showmusic.value == true",
+        "index": 46,
+        "options": [
+          {
+            "label": "user_vsc_mediasource_auto",
+            "value": "auto"
+          },
+          {
+            "label": "user_vsc_mediasource_spotify",
+            "value": "spotify"
+          },
+          {
+            "label": "user_vsc_mediasource_all",
+            "value": "all"
+          }
+        ],
+        "order": 39,
+        "text": "user_vsc_mediasource",
+        "type": "combo",
+        "value": "auto"
+      },
+      "musichideidle": {
+        "condition": "showmusic.value == true",
+        "index": 21,
+        "order": 40,
+        "text": "user_vsc_musichideidle",
+        "type": "bool",
+        "value": false
+      },
+      "musiccolors": {
+        "condition": "showmusic.value == true",
+        "index": 20,
+        "order": 41,
+        "text": "user_vsc_musiccolors",
+        "type": "bool",
+        "value": false
+      },
+      "showaudio": {
+        "index": 27,
+        "order": 42,
+        "text": "user_vsc_showaudio",
+        "type": "bool",
+        "value": true
+      },
+      "audiogain": {
+        "condition": "showaudio.value == true",
+        "index": 3,
+        "max": 400,
+        "min": 50,
+        "order": 43,
+        "step": 10,
+        "text": "user_vsc_audiogain",
+        "type": "slider",
+        "value": 180
+      },
+      "audioheight": {
+        "condition": "showaudio.value == true",
+        "index": 4,
+        "max": 35,
+        "min": 6,
+        "order": 44,
+        "step": 1,
+        "text": "user_vsc_audioheight",
+        "type": "slider",
+        "value": 16
+      },
+      "ui_sec_perf": {
+        "index": 74,
+        "order": 45,
+        "text": "user_sec_perf",
+        "type": "text",
+        "value": ""
+      },
+      "showcpu": {
+        "index": 30,
+        "order": 46,
+        "text": "user_vsc_showcpu",
+        "type": "bool",
+        "value": true
+      },
+      "showram": {
+        "index": 51,
+        "order": 47,
+        "text": "user_vsc_showram",
+        "type": "bool",
+        "value": true
+      },
+      "showgpu": {
+        "index": 40,
+        "order": 48,
+        "text": "user_vsc_showgpu",
+        "type": "bool",
+        "value": true
+      },
+      "showsensors": {
+        "index": 54,
+        "order": 49,
+        "text": "user_vsc_showsensors",
+        "type": "bool",
+        "value": true
+      },
+      "sensorshideidle": {
+        "condition": "showsensors.value == true",
+        "index": 26,
+        "order": 50,
+        "text": "user_vsc_sensorshideidle",
+        "type": "bool",
+        "value": true
+      },
+      "showtemps": {
+        "condition": "showsensors.value == true",
+        "index": 57,
+        "order": 51,
+        "text": "user_vsc_showtemps",
+        "type": "bool",
+        "value": true
+      },
+      "showfreq": {
+        "condition": "showsensors.value == true",
+        "index": 39,
+        "order": 52,
+        "text": "user_vsc_showfreq",
+        "type": "bool",
+        "value": true
+      },
+      "showvram": {
+        "condition": "showsensors.value == true",
+        "index": 60,
+        "order": 53,
+        "text": "user_vsc_showvram",
+        "type": "bool",
+        "value": true
+      },
+      "showcores": {
+        "condition": "showsensors.value == true",
+        "index": 29,
+        "order": 54,
+        "text": "user_vsc_showcores",
+        "type": "bool",
+        "value": true
+      },
+      "showfans": {
+        "condition": "showsensors.value == true",
+        "index": 37,
+        "order": 55,
+        "text": "user_vsc_showfans",
+        "type": "bool",
+        "value": true
+      },
+      "fansactive": {
+        "condition": "showsensors.value == true && showfans.value == true",
+        "index": 13,
+        "order": 56,
+        "text": "user_vsc_fansactive",
+        "type": "bool",
+        "value": true
+      },
+      "showdisks": {
+        "index": 35,
+        "order": 57,
+        "text": "user_vsc_showdisks",
+        "type": "bool",
+        "value": true
+      },
+      "showdiskio": {
+        "condition": "showdisks.value == true",
+        "index": 34,
+        "order": 58,
+        "text": "user_vsc_showdiskio",
+        "type": "bool",
+        "value": true
+      },
+      "showdisktemp": {
+        "condition": "showdisks.value == true",
+        "index": 36,
+        "order": 59,
+        "text": "user_vsc_showdisktemp",
+        "type": "bool",
+        "value": true
+      },
+      "shownetwork": {
+        "index": 48,
+        "order": 60,
+        "text": "user_vsc_shownetwork",
+        "type": "bool",
+        "value": true
+      },
+      "showping": {
+        "condition": "shownetwork.value == true",
+        "index": 50,
+        "order": 61,
+        "text": "user_vsc_showping",
+        "type": "bool",
+        "value": true
+      },
+      "showtop": {
+        "index": 58,
+        "order": 62,
+        "text": "user_vsc_showtop",
+        "type": "bool",
+        "value": true
+      },
+      "toptype": {
+        "condition": "showtop.value == true",
+        "index": 68,
+        "options": [
+          {
+            "label": "user_vsc_toptype_both",
+            "value": "both"
+          },
+          {
+            "label": "user_vsc_toptype_cpu",
+            "value": "cpu"
+          },
+          {
+            "label": "user_vsc_toptype_ram",
+            "value": "ram"
+          }
+        ],
+        "order": 63,
+        "text": "user_vsc_toptype",
+        "type": "combo",
+        "value": "both"
+      },
+      "topcount": {
+        "condition": "showtop.value == true",
+        "index": 67,
+        "max": 8,
+        "min": 3,
+        "order": 64,
+        "step": 1,
+        "text": "user_vsc_topcount",
+        "type": "slider",
+        "value": 5
+      },
+      "showsysinfo": {
+        "index": 56,
+        "order": 65,
+        "text": "user_vsc_showsysinfo",
+        "type": "bool",
+        "value": true
+      },
+      "showhost": {
+        "condition": "showsysinfo.value == true",
+        "index": 43,
+        "order": 66,
+        "text": "user_vsc_showhost",
+        "type": "bool",
+        "value": true
+      },
+      "showos": {
+        "condition": "showsysinfo.value == true",
+        "index": 49,
+        "order": 67,
+        "text": "user_vsc_showos",
+        "type": "bool",
+        "value": true
+      },
+      "showcpuname": {
+        "condition": "showsysinfo.value == true",
+        "index": 31,
+        "order": 68,
+        "text": "user_vsc_showcpuname",
+        "type": "bool",
+        "value": true
+      },
+      "showgpuname": {
+        "condition": "showsysinfo.value == true",
+        "index": 41,
+        "order": 69,
+        "text": "user_vsc_showgpuname",
+        "type": "bool",
+        "value": true
+      },
+      "showres": {
+        "condition": "showsysinfo.value == true",
+        "index": 52,
+        "order": 70,
+        "text": "user_vsc_showres",
+        "type": "bool",
+        "value": true
+      },
+      "showuptime": {
+        "condition": "showsysinfo.value == true",
+        "index": 59,
+        "order": 71,
+        "text": "user_vsc_showuptime",
+        "type": "bool",
+        "value": true
+      },
+      "ui_sec_layout": {
+        "index": 72,
+        "order": 72,
+        "text": "user_sec_layout",
+        "type": "text",
+        "value": ""
+      },
+      "layoutpreset": {
+        "index": 19,
+        "options": [
+          {
+            "label": "user_vsc_layout_bento",
+            "value": "bento"
+          },
+          {
+            "label": "user_vsc_layout_reversed",
+            "value": "reversed"
+          },
+          {
+            "label": "user_vsc_layout_rightdock",
+            "value": "rightdock"
+          },
+          {
+            "label": "user_vsc_layout_leftdock",
+            "value": "leftdock"
+          },
+          {
+            "label": "user_vsc_layout_cinema",
+            "value": "cinema"
+          }
+        ],
+        "order": 73,
+        "text": "user_vsc_layoutpreset",
+        "type": "combo",
+        "value": "bento"
+      },
+      "editmode": {
+        "index": 12,
+        "order": 74,
+        "text": "user_vsc_editmode",
+        "type": "bool",
+        "value": false
+      },
+      "snapgrid": {
+        "condition": "editmode.value == true",
+        "index": 65,
+        "order": 75,
+        "text": "user_vsc_snapgrid",
+        "type": "bool",
+        "value": true
+      },
+      "gridsize": {
+        "condition": "editmode.value == true && snapgrid.value == true",
+        "index": 16,
+        "max": 80,
+        "min": 8,
+        "order": 76,
+        "step": 2,
+        "text": "user_vsc_gridsize",
+        "type": "slider",
+        "value": 20
+      },
+      "showwarning": {
+        "index": 61,
+        "order": 77,
+        "text": "user_vsc_showwarning",
+        "type": "bool",
+        "value": true
+      },
+      "schemecolor": {
+        "order": 78,
+        "text": "ui_browse_properties_scheme_color",
+        "type": "color",
+        "value": "0 0 0"
+      }
+    },
+    "supportsaudioprocessing": true
+  },
+  "preview": "preview.jpg",
+  "ratingsex": "none",
+  "ratingviolence": "none",
+  "tags": [
+    "Technology"
+  ],
+  "title": "Deskbar",
+  "type": "web",
+  "version": 2,
+  "visibility": "public",
+  "workshopurl": "steam://url/CommunityFilePage/3866577850"
 }
