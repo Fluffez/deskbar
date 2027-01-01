@@ -1427,6 +1427,7 @@ const HELPER_URL = 'http://127.0.0.1:47811/stats';
 let mediaHelperOk = false;
 let mediaBusy = false;
 let lastWeApp = '';
+let curArtKey = '';
 async function pollMediaState() {
   if (DEMO || document.hidden || mediaBusy) return;
   mediaBusy = true;
@@ -1439,6 +1440,12 @@ async function pollMediaState() {
         if (S.spotifyOnly) {
           MU.title = ''; MU.state = MI.PLAYBACK_STOPPED; MU.pos = 0; MU.dur = 0;
           setTxt($('mu-artist'), ''); setTxt($('mu-album'), '');
+          if (curArtKey) {
+            curArtKey = '';
+            $('mu-cover').style.backgroundImage = '';
+            $('mu-cover').classList.remove('has-art');
+            MU.colors = null;
+          }
           updateMusic();
         }
       } else {
@@ -1452,6 +1459,30 @@ async function pollMediaState() {
         }
         setTxt($('mu-artist'), d.artist || '');
         setTxt($('mu-album'), d.album || '');
+        const newArtKey = d.artKey || '';
+        if (newArtKey !== curArtKey) {
+          curArtKey = newArtKey;
+          if (newArtKey) {
+            const artUrl = `http://127.0.0.1:47811/media-art?spotify=${S.spotifyOnly ? 1 : 0}&k=${encodeURIComponent(newArtKey)}`;
+            const img = new Image();
+            img.onload = () => {
+              if (curArtKey === newArtKey) {
+                $('mu-cover').style.backgroundImage = `url("${artUrl}")`;
+                $('mu-cover').classList.add('has-art');
+              }
+            };
+            img.onerror = () => {
+              if (curArtKey === newArtKey) {
+                $('mu-cover').style.backgroundImage = '';
+                $('mu-cover').classList.remove('has-art');
+              }
+            };
+            img.src = artUrl;
+          } else {
+            $('mu-cover').style.backgroundImage = '';
+            $('mu-cover').classList.remove('has-art');
+          }
+        }
         if (changed) updateMusicProgress();
         updateMusic();
       }
@@ -1462,7 +1493,7 @@ async function pollMediaState() {
     mediaBusy = false;
   }
 }
-setInterval(pollMediaState, 400);
+setInterval(pollMediaState, 300);
 
 function sendMedia(action) {
   if (DEMO) return;
@@ -1744,7 +1775,7 @@ if (window.wallpaperRegisterMediaPropertiesListener) {
     updateMusic();
   });
   window.wallpaperRegisterMediaThumbnailListener(e => {
-    if (S.spotifyOnly && !MU.title && mediaHelperOk) { $('mu-cover').style.backgroundImage = ''; $('mu-cover').classList.remove('has-art'); MU.colors = null; return; }
+    if (mediaHelperOk) return;
     const art = e.thumbnail || '';
     $('mu-cover').style.backgroundImage = art ? `url("${art}")` : '';
     $('mu-cover').classList.toggle('has-art', !!art);
@@ -2203,6 +2234,7 @@ tick();
 showRes();
 setOnline(false);
 loadStats();
+pollMediaState();
 setInterval(loadStats, 800);
 loadWeather();
 updateMusic();
