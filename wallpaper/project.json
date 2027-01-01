@@ -129,7 +129,19 @@
         "user_vsc_toptype_ram": "RAM only",
         "user_vsc_uiscale": "UI scale (%)",
         "user_vsc_use24h": "24-hour format",
-        "user_vsc_weathercity": "City"
+        "user_vsc_weathercity": "City",
+        "ui_vsc_usewinbg": "Use Windows wallpaper (when empty)",
+        "ui_vsc_bgfit": "Background fit",
+        "ui_vsc_bgfit_cover": "Cover (fill & crop)",
+        "ui_vsc_bgfit_contain": "Contain (fit inside)",
+        "ui_vsc_bgfit_fill": "Stretch (100%)",
+        "ui_vsc_bgpos": "Background position",
+        "ui_vsc_bgpos_center": "Center",
+        "ui_vsc_bgpos_top": "Top",
+        "ui_vsc_bgpos_bottom": "Bottom",
+        "ui_vsc_bgpos_left": "Left",
+        "ui_vsc_bgpos_right": "Right",
+        "ui_vsc_bgzoom": "Background zoom (%)"
       },
       "it-it": {
         "user_sec_appearance": "━━ APPEARANCE ━━",
@@ -256,7 +268,19 @@
         "user_vsc_toptype_ram": "Solo RAM",
         "user_vsc_uiscale": "Dimensione interfaccia (%)",
         "user_vsc_use24h": "&nbsp;&nbsp;Formato 24 ore",
-        "user_vsc_weathercity": "&nbsp;&nbsp;CittÃ "
+        "user_vsc_weathercity": "&nbsp;&nbsp;CittÃ ",
+        "ui_vsc_usewinbg": "Use Windows wallpaper (when empty)",
+        "ui_vsc_bgfit": "Background fit",
+        "ui_vsc_bgfit_cover": "Cover (fill & crop)",
+        "ui_vsc_bgfit_contain": "Contain (fit inside)",
+        "ui_vsc_bgfit_fill": "Stretch (100%)",
+        "ui_vsc_bgpos": "Background position",
+        "ui_vsc_bgpos_center": "Center",
+        "ui_vsc_bgpos_top": "Top",
+        "ui_vsc_bgpos_bottom": "Bottom",
+        "ui_vsc_bgpos_left": "Left",
+        "ui_vsc_bgpos_right": "Right",
+        "ui_vsc_bgzoom": "Background zoom (%)"
       }
     },
     "properties": {
@@ -431,11 +455,74 @@
         "type": "file",
         "value": ""
       },
+      "usewinbg": {
+        "order": 13,
+        "text": "ui_vsc_usewinbg",
+        "type": "bool",
+        "value": true
+      },
+      "bgfit": {
+        "order": 14,
+        "text": "ui_vsc_bgfit",
+        "type": "combo",
+        "value": "cover",
+        "options": [
+          {
+            "label": "ui_vsc_bgfit_cover",
+            "value": "cover"
+          },
+          {
+            "label": "ui_vsc_bgfit_contain",
+            "value": "contain"
+          },
+          {
+            "label": "ui_vsc_bgfit_fill",
+            "value": "fill"
+          }
+        ]
+      },
+      "bgpos": {
+        "order": 15,
+        "text": "ui_vsc_bgpos",
+        "type": "combo",
+        "value": "center",
+        "options": [
+          {
+            "label": "ui_vsc_bgpos_center",
+            "value": "center"
+          },
+          {
+            "label": "ui_vsc_bgpos_top",
+            "value": "top"
+          },
+          {
+            "label": "ui_vsc_bgpos_bottom",
+            "value": "bottom"
+          },
+          {
+            "label": "ui_vsc_bgpos_left",
+            "value": "left"
+          },
+          {
+            "label": "ui_vsc_bgpos_right",
+            "value": "right"
+          }
+        ]
+      },
+      "bgzoom": {
+        "order": 16,
+        "text": "ui_vsc_bgzoom",
+        "type": "slider",
+        "value": 100,
+        "min": 100,
+        "max": 200,
+        "step": 5
+      },
       "backgrounddim": {
         "index": 6,
         "max": 100,
         "min": 0,
-        "order": 13,
+        "order": 17,
         "step": 5,
         "text": "user_vsc_backgrounddim",
         "type": "slider",
@@ -443,7 +530,7 @@
       },
       "nightdim": {
         "index": 22,
-        "order": 14,
+        "order": 18,
         "text": "user_vsc_nightdim",
         "type": "bool",
         "value": false
@@ -453,7 +540,7 @@
         "index": 23,
         "max": 23,
         "min": 0,
-        "order": 15,
+        "order": 19,
         "step": 1,
         "text": "user_vsc_nightfrom",
         "type": "slider",
@@ -464,7 +551,7 @@
         "index": 25,
         "max": 23,
         "min": 0,
-        "order": 16,
+        "order": 20,
         "step": 1,
         "text": "user_vsc_nightto",
         "type": "slider",
@@ -475,7 +562,7 @@
         "index": 24,
         "max": 90,
         "min": 10,
-        "order": 17,
+        "order": 21,
         "step": 5,
         "text": "user_vsc_nightlevel",
         "type": "slider",
@@ -483,14 +570,14 @@
       },
       "ui_sec_clock": {
         "index": 71,
-        "order": 18,
+        "order": 22,
         "text": "user_sec_clock",
         "type": "text",
         "value": ""
       },
       "showclock": {
         "index": 28,
-        "order": 19,
+        "order": 23,
         "text": "user_vsc_showclock",
         "type": "bool",
         "value": true
@@ -512,7 +599,7 @@
             "value": "both"
           }
         ],
-        "order": 20,
+        "order": 24,
         "text": "user_vsc_clockstyle",
         "type": "combo",
         "value": "digital"
@@ -520,7 +607,7 @@
       "use24h": {
         "condition": "showclock.value == true",
         "index": 76,
-        "order": 21,
+        "order": 25,
         "text": "user_vsc_use24h",
         "type": "bool",
         "value": true
@@ -528,7 +615,7 @@
       "showseconds": {
         "condition": "showclock.value == true",
         "index": 53,
-        "order": 22,
+        "order": 26,
         "text": "user_vsc_showseconds",
         "type": "bool",
         "value": true
@@ -536,7 +623,7 @@
       "showlivedot": {
         "condition": "showclock.value == true",
         "index": 44,
-        "order": 23,
+        "order": 27,
         "text": "user_vsc_showlivedot",
         "type": "bool",
         "value": false
@@ -544,14 +631,14 @@
       "analognumbers": {
         "condition": "showclock.value == true && clockstyle.value != 'digital'",
         "index": 2,
-        "order": 24,
+        "order": 28,
         "text": "user_vsc_analognumbers",
         "type": "bool",
         "value": true
       },
       "showdate": {
         "index": 32,
-        "order": 25,
+        "order": 29,
         "text": "user_vsc_showdate",
         "type": "bool",
         "value": true
@@ -577,7 +664,7 @@
             "value": "full"
           }
         ],
-        "order": 26,
+        "order": 30,
         "text": "user_vsc_dateformat",
         "type": "combo",
         "value": "dmy"
@@ -585,7 +672,7 @@
       "showyear": {
         "condition": "showdate.value == true",
         "index": 64,
-        "order": 27,
+        "order": 31,
         "text": "user_vsc_showyear",
         "type": "bool",
         "value": true
@@ -593,7 +680,7 @@
       "showweek": {
         "condition": "showdate.value == true",
         "index": 63,
-        "order": 28,
+        "order": 32,
         "text": "user_vsc_showweek",
         "type": "bool",
         "value": true
@@ -601,14 +688,14 @@
       "showdayofyear": {
         "condition": "showdate.value == true",
         "index": 33,
-        "order": 29,
+        "order": 33,
         "text": "user_vsc_showdayofyear",
         "type": "bool",
         "value": true
       },
       "showgreeting": {
         "index": 42,
-        "order": 30,
+        "order": 34,
         "text": "user_vsc_showgreeting",
         "type": "bool",
         "value": false
@@ -616,7 +703,7 @@
       "showname": {
         "condition": "showgreeting.value == true",
         "index": 47,
-        "order": 31,
+        "order": 35,
         "text": "user_vsc_showname",
         "type": "bool",
         "value": false
@@ -624,21 +711,21 @@
       "customname": {
         "condition": "showgreeting.value == true && showname.value == true",
         "index": 10,
-        "order": 32,
+        "order": 36,
         "text": "user_vsc_customname",
         "type": "textinput",
         "value": ""
       },
       "ui_sec_media": {
         "index": 73,
-        "order": 33,
+        "order": 37,
         "text": "user_sec_media",
         "type": "text",
         "value": ""
       },
       "showweather": {
         "index": 62,
-        "order": 34,
+        "order": 38,
         "text": "user_vsc_showweather",
         "type": "bool",
         "value": true
@@ -646,7 +733,7 @@
       "weathercity": {
         "condition": "showweather.value == true",
         "index": 77,
-        "order": 35,
+        "order": 39,
         "text": "user_vsc_weathercity",
         "type": "textinput",
         "value": ""
@@ -654,7 +741,7 @@
       "showforecast": {
         "condition": "showweather.value == true",
         "index": 38,
-        "order": 36,
+        "order": 40,
         "text": "user_vsc_showforecast",
         "type": "bool",
         "value": true
@@ -662,14 +749,14 @@
       "showsun": {
         "condition": "showweather.value == true",
         "index": 55,
-        "order": 37,
+        "order": 41,
         "text": "user_vsc_showsun",
         "type": "bool",
         "value": true
       },
       "showmusic": {
         "index": 45,
-        "order": 38,
+        "order": 42,
         "text": "user_vsc_showmusic",
         "type": "bool",
         "value": true
@@ -691,7 +778,7 @@
             "value": "all"
           }
         ],
-        "order": 39,
+        "order": 43,
         "text": "user_vsc_mediasource",
         "type": "combo",
         "value": "auto"
@@ -699,7 +786,7 @@
       "musichideidle": {
         "condition": "showmusic.value == true",
         "index": 21,
-        "order": 40,
+        "order": 44,
         "text": "user_vsc_musichideidle",
         "type": "bool",
         "value": false
@@ -707,14 +794,14 @@
       "musiccolors": {
         "condition": "showmusic.value == true",
         "index": 20,
-        "order": 41,
+        "order": 45,
         "text": "user_vsc_musiccolors",
         "type": "bool",
         "value": false
       },
       "showaudio": {
         "index": 27,
-        "order": 42,
+        "order": 46,
         "text": "user_vsc_showaudio",
         "type": "bool",
         "value": true
@@ -724,7 +811,7 @@
         "index": 3,
         "max": 400,
         "min": 50,
-        "order": 43,
+        "order": 47,
         "step": 10,
         "text": "user_vsc_audiogain",
         "type": "slider",
@@ -735,7 +822,7 @@
         "index": 4,
         "max": 35,
         "min": 6,
-        "order": 44,
+        "order": 48,
         "step": 1,
         "text": "user_vsc_audioheight",
         "type": "slider",
@@ -743,35 +830,35 @@
       },
       "ui_sec_perf": {
         "index": 74,
-        "order": 45,
+        "order": 49,
         "text": "user_sec_perf",
         "type": "text",
         "value": ""
       },
       "showcpu": {
         "index": 30,
-        "order": 46,
+        "order": 50,
         "text": "user_vsc_showcpu",
         "type": "bool",
         "value": true
       },
       "showram": {
         "index": 51,
-        "order": 47,
+        "order": 51,
         "text": "user_vsc_showram",
         "type": "bool",
         "value": true
       },
       "showgpu": {
         "index": 40,
-        "order": 48,
+        "order": 52,
         "text": "user_vsc_showgpu",
         "type": "bool",
         "value": true
       },
       "showsensors": {
         "index": 54,
-        "order": 49,
+        "order": 53,
         "text": "user_vsc_showsensors",
         "type": "bool",
         "value": true
@@ -779,7 +866,7 @@
       "sensorshideidle": {
         "condition": "showsensors.value == true",
         "index": 26,
-        "order": 50,
+        "order": 54,
         "text": "user_vsc_sensorshideidle",
         "type": "bool",
         "value": true
@@ -787,7 +874,7 @@
       "showtemps": {
         "condition": "showsensors.value == true",
         "index": 57,
-        "order": 51,
+        "order": 55,
         "text": "user_vsc_showtemps",
         "type": "bool",
         "value": true
@@ -795,7 +882,7 @@
       "showfreq": {
         "condition": "showsensors.value == true",
         "index": 39,
-        "order": 52,
+        "order": 56,
         "text": "user_vsc_showfreq",
         "type": "bool",
         "value": true
@@ -803,7 +890,7 @@
       "showvram": {
         "condition": "showsensors.value == true",
         "index": 60,
-        "order": 53,
+        "order": 57,
         "text": "user_vsc_showvram",
         "type": "bool",
         "value": true
@@ -811,7 +898,7 @@
       "showcores": {
         "condition": "showsensors.value == true",
         "index": 29,
-        "order": 54,
+        "order": 58,
         "text": "user_vsc_showcores",
         "type": "bool",
         "value": true
@@ -819,7 +906,7 @@
       "showfans": {
         "condition": "showsensors.value == true",
         "index": 37,
-        "order": 55,
+        "order": 59,
         "text": "user_vsc_showfans",
         "type": "bool",
         "value": true
@@ -827,14 +914,14 @@
       "fansactive": {
         "condition": "showsensors.value == true && showfans.value == true",
         "index": 13,
-        "order": 56,
+        "order": 60,
         "text": "user_vsc_fansactive",
         "type": "bool",
         "value": true
       },
       "showdisks": {
         "index": 35,
-        "order": 57,
+        "order": 61,
         "text": "user_vsc_showdisks",
         "type": "bool",
         "value": true
@@ -842,7 +929,7 @@
       "showdiskio": {
         "condition": "showdisks.value == true",
         "index": 34,
-        "order": 58,
+        "order": 62,
         "text": "user_vsc_showdiskio",
         "type": "bool",
         "value": true
@@ -850,14 +937,14 @@
       "showdisktemp": {
         "condition": "showdisks.value == true",
         "index": 36,
-        "order": 59,
+        "order": 63,
         "text": "user_vsc_showdisktemp",
         "type": "bool",
         "value": true
       },
       "shownetwork": {
         "index": 48,
-        "order": 60,
+        "order": 64,
         "text": "user_vsc_shownetwork",
         "type": "bool",
         "value": true
@@ -865,14 +952,14 @@
       "showping": {
         "condition": "shownetwork.value == true",
         "index": 50,
-        "order": 61,
+        "order": 65,
         "text": "user_vsc_showping",
         "type": "bool",
         "value": true
       },
       "showtop": {
         "index": 58,
-        "order": 62,
+        "order": 66,
         "text": "user_vsc_showtop",
         "type": "bool",
         "value": true
@@ -894,7 +981,7 @@
             "value": "ram"
           }
         ],
-        "order": 63,
+        "order": 67,
         "text": "user_vsc_toptype",
         "type": "combo",
         "value": "both"
@@ -904,7 +991,7 @@
         "index": 67,
         "max": 8,
         "min": 3,
-        "order": 64,
+        "order": 68,
         "step": 1,
         "text": "user_vsc_topcount",
         "type": "slider",
@@ -912,7 +999,7 @@
       },
       "showsysinfo": {
         "index": 56,
-        "order": 65,
+        "order": 69,
         "text": "user_vsc_showsysinfo",
         "type": "bool",
         "value": true
@@ -920,7 +1007,7 @@
       "showhost": {
         "condition": "showsysinfo.value == true",
         "index": 43,
-        "order": 66,
+        "order": 70,
         "text": "user_vsc_showhost",
         "type": "bool",
         "value": true
@@ -928,7 +1015,7 @@
       "showos": {
         "condition": "showsysinfo.value == true",
         "index": 49,
-        "order": 67,
+        "order": 71,
         "text": "user_vsc_showos",
         "type": "bool",
         "value": true
@@ -936,7 +1023,7 @@
       "showcpuname": {
         "condition": "showsysinfo.value == true",
         "index": 31,
-        "order": 68,
+        "order": 72,
         "text": "user_vsc_showcpuname",
         "type": "bool",
         "value": true
@@ -944,7 +1031,7 @@
       "showgpuname": {
         "condition": "showsysinfo.value == true",
         "index": 41,
-        "order": 69,
+        "order": 73,
         "text": "user_vsc_showgpuname",
         "type": "bool",
         "value": true
@@ -952,7 +1039,7 @@
       "showres": {
         "condition": "showsysinfo.value == true",
         "index": 52,
-        "order": 70,
+        "order": 74,
         "text": "user_vsc_showres",
         "type": "bool",
         "value": true
@@ -960,14 +1047,14 @@
       "showuptime": {
         "condition": "showsysinfo.value == true",
         "index": 59,
-        "order": 71,
+        "order": 75,
         "text": "user_vsc_showuptime",
         "type": "bool",
         "value": true
       },
       "ui_sec_layout": {
         "index": 72,
-        "order": 72,
+        "order": 76,
         "text": "user_sec_layout",
         "type": "text",
         "value": ""
@@ -996,14 +1083,14 @@
             "value": "cinema"
           }
         ],
-        "order": 73,
+        "order": 77,
         "text": "user_vsc_layoutpreset",
         "type": "combo",
         "value": "bento"
       },
       "editmode": {
         "index": 12,
-        "order": 74,
+        "order": 78,
         "text": "user_vsc_editmode",
         "type": "bool",
         "value": false
@@ -1011,7 +1098,7 @@
       "snapgrid": {
         "condition": "editmode.value == true",
         "index": 65,
-        "order": 75,
+        "order": 79,
         "text": "user_vsc_snapgrid",
         "type": "bool",
         "value": true
@@ -1021,7 +1108,7 @@
         "index": 16,
         "max": 80,
         "min": 8,
-        "order": 76,
+        "order": 80,
         "step": 2,
         "text": "user_vsc_gridsize",
         "type": "slider",
@@ -1029,16 +1116,10 @@
       },
       "showwarning": {
         "index": 61,
-        "order": 77,
+        "order": 81,
         "text": "user_vsc_showwarning",
         "type": "bool",
         "value": true
-      },
-      "schemecolor": {
-        "order": 78,
-        "text": "ui_browse_properties_scheme_color",
-        "type": "color",
-        "value": "0 0 0"
       }
     },
     "supportsaudioprocessing": true
