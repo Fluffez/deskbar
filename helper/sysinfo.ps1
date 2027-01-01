@@ -349,17 +349,32 @@ function Init-Gsmtc {
 }
 Init-Gsmtc
 
-function Get-TargetMediaSession([bool]$spotifyOnly) {
+function Get-TargetMediaSession([string]$mode = 'auto') {
     Init-Gsmtc
     if (-not $script:gsmtcMgr) { return $null }
     try {
-        $sessions = $script:gsmtcMgr.GetSessions()
-        if ($spotifyOnly) {
-            foreach ($s in $sessions) {
-                if ("$($s.SourceAppUserModelId)" -match 'spotify') { return $s }
-            }
-            return $null
+        $sessions = @($script:gsmtcMgr.GetSessions())
+        if ($sessions.Count -eq 0) { return $null }
+        $sp = $sessions | Where-Object { "$($_.SourceAppUserModelId)" -match 'spotify' } | Select-Object -First 1
+        $spPlaying = $false
+        if ($sp) {
+            try { $spPlaying = ($sp.GetPlaybackInfo().PlaybackStatus.ToString() -eq 'Playing') } catch {}
         }
+        if ($mode -eq 'spotify') { return $sp }
+        if ($mode -eq 'auto') {
+            # Priority 1: Spotify whenever it is playing (beats YouTube/browser even if both play)
+            if ($spPlaying) { return $sp }
+            # Priority 2: Any other actively playing session (YouTube, browser, VLC, etc.)
+            foreach ($s in $sessions) {
+                try {
+                    if ($s.GetPlaybackInfo().PlaybackStatus.ToString() -eq 'Playing') { return $s }
+                } catch {}
+            }
+            # Priority 3: Spotify even if paused, otherwise Windows current session
+            if ($sp) { return $sp }
+            return $script:gsmtcMgr.GetCurrentSession()
+        }
+        # mode == 'all': follow whichever app is playing, else current session
         foreach ($s in $sessions) {
             try {
                 if ($s.GetPlaybackInfo().PlaybackStatus.ToString() -eq 'Playing') { return $s }
@@ -381,9 +396,9 @@ function Get-MediaProps($sess) {
     } catch { return $null }
 }
 
-function Get-MediaStateJson([bool]$spotifyOnly = $true) {
+function Get-MediaStateJson([string]$mode = 'auto') {
     try {
-        $sess = Get-TargetMediaSession $spotifyOnly
+        $sess = Get-TargetMediaSession $mode
         if (-not $sess) { return '{"ok":true,"active":false}' }
         $app = "$($sess.SourceAppUserModelId)"
         $pb = $sess.GetPlaybackInfo()
@@ -425,9 +440,9 @@ function Get-MediaStateJson([bool]$spotifyOnly = $true) {
 }
 
 $script:asStreamMethod = $null
-function Get-MediaArtBytes([bool]$spotifyOnly = $true) {
+function Get-MediaArtBytes([string]$mode = 'auto') {
     try {
-        $sess = Get-TargetMediaSession $spotifyOnly
+        $sess = Get-TargetMediaSession $mode
         if (-not $sess) { return $null }
         $props = Get-MediaProps $sess
         if (-not $props -or -not $props.Thumbnail) { return $null }
@@ -464,9 +479,9 @@ function Get-MediaArtBytes([bool]$spotifyOnly = $true) {
     }
 }
 
-function Invoke-MediaSeek([double]$seconds, [bool]$spotifyOnly = $false) {
+function Invoke-MediaSeek([double]$seconds, [string]$mode = 'auto') {
     try {
-        $sess = Get-TargetMediaSession $spotifyOnly
+        $sess = Get-TargetMediaSession $mode
         if (-not $sess) { return $false }
         $tl = $sess.GetTimelineProperties()
         $maxSec = [math]::Max(0, $tl.EndTime.TotalSeconds)
@@ -482,9 +497,9 @@ function Invoke-MediaSeek([double]$seconds, [bool]$spotifyOnly = $false) {
     }
 }
 
-function Invoke-MediaAction([string]$action, [bool]$spotifyOnly = $false) {
+function Invoke-MediaAction([string]$action, [string]$mode = 'auto') {
     try {
-        $sess = Get-TargetMediaSession $spotifyOnly
+        $sess = Get-TargetMediaSession $mode
         if ($sess) {
             $op = switch ($action) {
                 'prev'      { $sess.TrySkipPreviousAsync() }
@@ -498,7 +513,7 @@ function Invoke-MediaAction([string]$action, [bool]$spotifyOnly = $false) {
             }
         }
     } catch {}
-    if (-not $spotifyOnly) {
+    if ($mode -ne 'spotify') {
         $vk = switch ($action) { 'prev' { 0xB1 } 'playpause' { 0xB3 } 'next' { 0xB0 } }
         [MediaKey]::Tap([byte]$vk)
         return $true
@@ -538,24 +553,30 @@ function Send-Response($client) {
 
         if ($req.StartsWith('OPTIONS')) {
             $bytes = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 204 No Content`r`n$cors" + "Content-Length: 0`r`nConnection: close`r`n`r`n")
-        } elseif ($req -match '^GET /media-state(?:\?spotify=([01]))?\b') {
-            $payload = $enc.GetBytes((Get-MediaStateJson ($Matches[1] -ne '0')))
+        } elseif ($req -match '^GET /media-state(?:\?([^ ]*))?\b') {
+            $q = "$($Matches[1])"
+            $m = if ($q -match 'mode=(auto|spotify|all)') { $Matches[1] } elseif ($q -match 'spotify=0') { 'all' } elseif ($q -match 'spotify=1') { 'spotify' } else { 'auto' }
+            $payload = $enc.GetBytes((Get-MediaStateJson $m))
             $bytes = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 200 OK`r`nContent-Type: application/json; charset=utf-8`r`nCache-Control: no-store`r`n$cors" + "Content-Length: $($payload.Length)`r`nConnection: close`r`n`r`n") + $payload
         } elseif ($req -match '^GET /media-art\b') {
-            $spOnly = ($req -notmatch 'spotify=0')
-            $art = Get-MediaArtBytes $spOnly
+            $m = if ($req -match 'mode=(auto|spotify|all)') { $Matches[1] } elseif ($req -match 'spotify=0') { 'all' } elseif ($req -match 'spotify=1') { 'spotify' } else { 'auto' }
+            $art = Get-MediaArtBytes $m
             if ($art) {
                 $bytes = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 200 OK`r`nContent-Type: $($art.ct)`r`nCache-Control: max-age=120`r`n$cors" + "Content-Length: $($art.bytes.Length)`r`nConnection: close`r`n`r`n") + $art.bytes
             } else {
                 $bytes = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 404 Not Found`r`n$cors" + "Content-Length: 0`r`nConnection: close`r`n`r`n")
             }
-        } elseif ($req -match '^GET /media\?action=(prev|playpause|next)(?:&spotify=([01]))?\b') {
-            $ok = Invoke-MediaAction $Matches[1] ($Matches[2] -eq '1')
+        } elseif ($req -match '^GET /media\?action=(prev|playpause|next)(?:&([^ ]*))?\b') {
+            $q = "$($Matches[2])"
+            $m = if ($q -match 'mode=(auto|spotify|all)') { $Matches[1] } elseif ($q -match 'spotify=0') { 'all' } elseif ($q -match 'spotify=1') { 'spotify' } else { 'auto' }
+            $ok = Invoke-MediaAction $Matches[1] $m
             $payload = $enc.GetBytes($(if ($ok) { '{"ok":true}' } else { '{"ok":false}' }))
             $bytes = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 200 OK`r`nContent-Type: application/json; charset=utf-8`r`nCache-Control: no-store`r`n$cors" + "Content-Length: $($payload.Length)`r`nConnection: close`r`n`r`n") + $payload
-        } elseif ($req -match '^GET /seek\?sec=([0-9]+(?:\.[0-9]+)?)(?:&spotify=([01]))?\b') {
+        } elseif ($req -match '^GET /seek\?sec=([0-9]+(?:\.[0-9]+)?)(?:&([^ ]*))?\b') {
+            $q = "$($Matches[2])"
+            $m = if ($q -match 'mode=(auto|spotify|all)') { $Matches[1] } elseif ($q -match 'spotify=0') { 'all' } elseif ($q -match 'spotify=1') { 'spotify' } else { 'auto' }
             $sec = [double]::Parse($Matches[1], [System.Globalization.CultureInfo]::InvariantCulture)
-            $ok = Invoke-MediaSeek $sec ($Matches[2] -eq '1')
+            $ok = Invoke-MediaSeek $sec $m
             $payload = $enc.GetBytes($(if ($ok) { '{"ok":true}' } else { '{"ok":false}' }))
             $bytes = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 200 OK`r`nContent-Type: application/json; charset=utf-8`r`nCache-Control: no-store`r`n$cors" + "Content-Length: $($payload.Length)`r`nConnection: close`r`n`r`n") + $payload
         } elseif ($req -match '^GET /winbg\b') {
