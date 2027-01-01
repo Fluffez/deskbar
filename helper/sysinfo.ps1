@@ -378,7 +378,7 @@ function Get-Lhm {
         if ($name -and -not $diskTemps.ContainsKey($name)) { $diskTemps[$name] = Num $s.Value }
     }
 
-    return @{
+    $hwRes = @{
         cpuTemp  = $cpuTemp
         cpuClock = $cpuClock
         cpuPower = & $val $cpuRx 'Power' '^(CPU Package|Package)$'
@@ -395,6 +395,9 @@ function Get-Lhm {
         fans     = $fans
         diskTemps = $diskTemps
     }
+    $script:lastHw = $hwRes
+    $script:lastHwAt = Get-Date
+    return $hwRes
 }
 
 while ($true) {
