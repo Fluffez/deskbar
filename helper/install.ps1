@@ -31,6 +31,12 @@ $lnk.WorkingDirectory = $target
 $lnk.Description = 'Deskbar system telemetry helper'
 $lnk.Save()
 
+# Register instant logon Scheduled Task (starts immediately at sign-in, no Startup folder delay)
+try {
+    $vbsPath = Join-Path $target 'start-helper.vbs'
+    $null = & schtasks.exe /Create /F /SC ONLOGON /TN 'Deskbar_Helper' /TR "wscript.exe `"$vbsPath`"" 2>&1
+} catch {}
+
 Start-Process -FilePath 'wscript.exe' -ArgumentList "`"$(Join-Path $target 'start-helper.vbs')`"" -WorkingDirectory $target
 
 # Wait up to 8s for helper HTTP endpoint to come up
