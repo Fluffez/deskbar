@@ -82,11 +82,30 @@ function Init-Gsmtc {
         $script:gsmtcMgr = $null
     }
 }
-function Invoke-MediaSeek([double]$seconds) {
+function Get-TargetMediaSession([bool]$spotifyOnly) {
+    Init-Gsmtc
+    if (-not $script:gsmtcMgr) { return $null }
     try {
-        Init-Gsmtc
-        if (-not $script:gsmtcMgr) { return $false }
-        $sess = $script:gsmtcMgr.GetCurrentSession()
+        $sessions = $script:gsmtcMgr.GetSessions()
+        if ($spotifyOnly) {
+            foreach ($s in $sessions) {
+                if ("$($s.SourceAppUserModelId)" -match 'spotify') { return $s }
+            }
+            return $null
+        }
+        foreach ($s in $sessions) {
+            try {
+                if ($s.GetPlaybackInfo().PlaybackStatus.ToString() -eq 'Playing') { return $s }
+            } catch {}
+        }
+        return $script:gsmtcMgr.GetCurrentSession()
+    } catch {
+        return $null
+    }
+}
+function Invoke-MediaSeek([double]$seconds, [bool]$spotifyOnly = $false) {
+    try {
+        $sess = Get-TargetMediaSession $spotifyOnly
         if (-not $sess) { return $false }
         $tl = $sess.GetTimelineProperties()
         $maxSec = [math]::Max(0, $tl.EndTime.TotalSeconds)
@@ -100,6 +119,75 @@ function Invoke-MediaSeek([double]$seconds) {
         Write-Log "seek hata: $_"
         $script:gsmtcMgr = $null
         return $false
+    }
+}
+function Invoke-MediaAction([string]$action, [bool]$spotifyOnly = $false) {
+    try {
+        $sess = Get-TargetMediaSession $spotifyOnly
+        if ($sess) {
+            $op = switch ($action) {
+                'prev'      { $sess.TrySkipPreviousAsync() }
+                'playpause' { $sess.TryTogglePlayPauseAsync() }
+                'next'      { $sess.TrySkipNextAsync() }
+            }
+            if ($op) {
+                $tk = $script:asTaskGen.MakeGenericMethod([bool]).Invoke($null, @($op))
+                $tk.Wait(800) | Out-Null
+                return [bool]$tk.Result
+            }
+        }
+    } catch {
+        Write-Log "media action hata: $_"
+    }
+    if (-not $spotifyOnly) {
+        $vk = switch ($action) { 'prev' { 0xB1 } 'playpause' { 0xB3 } 'next' { 0xB0 } }
+        [MediaKey]::Tap([byte]$vk)
+        return $true
+    }
+    return $false
+}
+function Get-MediaStateJson([bool]$spotifyOnly = $true) {
+    try {
+        $sess = Get-TargetMediaSession $spotifyOnly
+        if (-not $sess) { return '{"ok":true,"active":false}' }
+        $app = "$($sess.SourceAppUserModelId)"
+        $pb = $sess.GetPlaybackInfo()
+        $status = "$($pb.PlaybackStatus)"
+        $state = if ($status -eq 'Playing') { 1 } elseif ($status -eq 'Paused') { 2 } else { 0 }
+        $tl = $sess.GetTimelineProperties()
+        $pos = [math]::Max(0, $tl.Position.TotalSeconds)
+        $dur = [math]::Max(0, $tl.EndTime.TotalSeconds)
+        if ($state -eq 1 -and $tl.LastUpdatedTime) {
+            $elapsed = ([DateTimeOffset]::UtcNow - $tl.LastUpdatedTime).TotalSeconds
+            if ($elapsed -gt 0 -and $elapsed -lt 3600) { $pos = [math]::Min($dur, $pos + $elapsed) }
+        }
+        $title = ''; $artist = ''; $album = ''
+        try {
+            $pOp = $sess.TryGetMediaPropertiesAsync()
+            $null = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties, Windows.Media.Control, ContentType=WindowsRuntime]
+            $pTask = $script:asTaskGen.MakeGenericMethod([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties]).Invoke($null, @($pOp))
+            $pTask.Wait(600) | Out-Null
+            if ($pTask.Result) {
+                $title = "$($pTask.Result.Title)"
+                $artist = "$($pTask.Result.Artist)"
+                if (-not $artist) { $artist = "$($pTask.Result.AlbumArtist)" }
+                $album = "$($pTask.Result.AlbumTitle)"
+            }
+        } catch {}
+        return (@{
+            ok      = $true
+            active  = $true
+            app     = $app
+            state   = $state
+            title   = $title
+            artist  = $artist
+            album   = $album
+            pos     = [math]::Round($pos, 2)
+            dur     = [math]::Round($dur, 2)
+            canSeek = [bool]$pb.Controls.IsPlaybackPositionEnabled
+        } | ConvertTo-Json -Compress)
+    } catch {
+        return '{"ok":false,"active":false}'
     }
 }
 if (-not $Once) { Init-Gsmtc }
@@ -140,51 +228,29 @@ function Send-Response($client, [string]$body) {
         if ($req.StartsWith('OPTIONS')) {
             $head = "HTTP/1.1 204 No Content`r`n$cors" + "Content-Length: 0`r`nConnection: close`r`n`r`n"
             $bytes = [Text.Encoding]::ASCII.GetBytes($head)
-        } elseif ($req -match '^GET /media\?action=(prev|playpause|next)\b') {
-            $vk = switch ($Matches[1]) {
-                'prev'      { 0xB1 }
-                'playpause' { 0xB3 }
-                'next'      { 0xB0 }
-            }
-            [MediaKey]::Tap([byte]$vk)
-            $payload = $enc.GetBytes('{"ok":true}')
+        } elseif ($req -match '^GET /media-state(?:\?spotify=([01]))?\b') {
+            $spOnly = ($Matches[1] -ne '0')
+            $payload = $enc.GetBytes((Get-MediaStateJson $spOnly))
             $head = "HTTP/1.1 200 OK`r`nContent-Type: application/json; charset=utf-8`r`nCache-Control: no-store`r`n$cors" +
                     "Content-Length: $($payload.Length)`r`nConnection: close`r`n`r`n"
             $bytes = [Text.Encoding]::ASCII.GetBytes($head) + $payload
-        } elseif ($req -match '^GET /winbg\b') {
-            $wpPath = $null
-            $tw = Join-Path $env:APPDATA 'Microsoft\Windows\Themes\TranscodedWallpaper'
-            if (Test-Path -LiteralPath $tw) {
-                $wpPath = $tw
-            } else {
-                try {
-                    $regWp = (Get-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name 'WallPaper' -ErrorAction SilentlyContinue).WallPaper
-                    if ($regWp -and (Test-Path -LiteralPath $regWp)) { $wpPath = $regWp }
-                } catch {}
-            }
-            if ($wpPath) {
-                $imgBytes = [System.IO.File]::ReadAllBytes($wpPath)
-                $ct = 'image/jpeg'
-                if ($imgBytes.Length -gt 8 -and $imgBytes[0] -eq 0x89 -and $imgBytes[1] -eq 0x50) { $ct = 'image/png' }
-                elseif ($imgBytes.Length -gt 12 -and $imgBytes[0] -eq 0x52 -and $imgBytes[1] -eq 0x49) { $ct = 'image/webp' }
-                elseif ($imgBytes.Length -gt 2 -and $imgBytes[0] -eq 0x42 -and $imgBytes[1] -eq 0x4D) { $ct = 'image/bmp' }
-                $head = "HTTP/1.1 200 OK`r`nContent-Type: $ct`r`nCache-Control: max-age=300`r`n$cors" +
-                        "Content-Length: $($imgBytes.Length)`r`nConnection: close`r`n`r`n"
-                $bytes = [Text.Encoding]::ASCII.GetBytes($head) + $imgBytes
-            } else {
-                $payload = $enc.GetBytes('{"ok":false}')
-                $head = "HTTP/1.1 404 Not Found`r`nContent-Type: application/json; charset=utf-8`r`nCache-Control: no-store`r`n$cors" +
-                        "Content-Length: $($payload.Length)`r`nConnection: close`r`n`r`n"
-                $bytes = [Text.Encoding]::ASCII.GetBytes($head) + $payload
-            }
+        } elseif ($req -match '^GET /media\?action=(prev|playpause|next)(?:&spotify=([01]))?\b') {
+            $act = $Matches[1]
+            $spOnly = ($Matches[2] -eq '1')
+            $ok = Invoke-MediaAction $act $spOnly
+            $payload = $enc.GetBytes($(if ($ok) { '{"ok":true}' } else { '{"ok":false}' }))
+            $head = "HTTP/1.1 200 OK`r`nContent-Type: application/json; charset=utf-8`r`nCache-Control: no-store`r`n$cors" +
+                    "Content-Length: $($payload.Length)`r`nConnection: close`r`n`r`n"
+            $bytes = [Text.Encoding]::ASCII.GetBytes($head) + $payload
         } elseif ($req -match '^GET /geo\b') {
             $payload = $enc.GetBytes((Get-WinGeo))
             $head = "HTTP/1.1 200 OK`r`nContent-Type: application/json; charset=utf-8`r`nCache-Control: no-store`r`n$cors" +
                     "Content-Length: $($payload.Length)`r`nConnection: close`r`n`r`n"
             $bytes = [Text.Encoding]::ASCII.GetBytes($head) + $payload
-        } elseif ($req -match '^GET /seek\?sec=([0-9]+(?:\.[0-9]+)?)\b') {
+        } elseif ($req -match '^GET /seek\?sec=([0-9]+(?:\.[0-9]+)?)(?:&spotify=([01]))?\b') {
             $sec = [double]::Parse($Matches[1], [System.Globalization.CultureInfo]::InvariantCulture)
-            $ok = Invoke-MediaSeek $sec
+            $spOnly = ($Matches[2] -eq '1')
+            $ok = Invoke-MediaSeek $sec $spOnly
             $payload = $enc.GetBytes($(if ($ok) { '{"ok":true}' } else { '{"ok":false}' }))
             $head = "HTTP/1.1 200 OK`r`nContent-Type: application/json; charset=utf-8`r`nCache-Control: no-store`r`n$cors" +
                     "Content-Length: $($payload.Length)`r`nConnection: close`r`n`r`n"
@@ -238,13 +304,19 @@ function Num($s) {
 function Test-Port([int]$p) {
     # controllo rapido: se LibreHardwareMonitor non è aperto non aspettiamo il timeout HTTP
     $c = New-Object System.Net.Sockets.TcpClient
-    try { return $c.ConnectAsync('127.0.0.1', $p).Wait(150) -and $c.Connected } catch { return $false } finally { $c.Close() }
+    try { return $c.ConnectAsync('127.0.0.1', $p).Wait(600) -and $c.Connected } catch { return $false } finally { $c.Close() }
 }
 
+$script:lastHw = $null
+$script:lastHwAt = [datetime]::MinValue
+function Get-CachedLhm {
+    if ($script:lastHw -and ((Get-Date) - $script:lastHwAt).TotalSeconds -lt 20) { return $script:lastHw }
+    return $null
+}
 function Get-Lhm {
-    if (-not (Test-Port $LhmPort)) { return $null }
-    try { $root = Invoke-RestMethod "http://127.0.0.1:$LhmPort/data.json" -TimeoutSec 1 } catch { return $null }
-    if (-not $root) { return $null }
+    if (-not (Test-Port $LhmPort)) { return (Get-CachedLhm) }
+    try { $root = Invoke-RestMethod "http://127.0.0.1:$LhmPort/data.json" -TimeoutSec 3 } catch { return (Get-CachedLhm) }
+    if (-not $root) { return (Get-CachedLhm) }
 
     $sensors = New-Object System.Collections.ArrayList
     $hwNames = @{}
