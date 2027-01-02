@@ -897,6 +897,8 @@
   html[data-theme="editorial"] #offline,
   #offline {
     position: relative;
+    z-index: 20;
+    pointer-events: auto !important;
     overflow: hidden;
     grid-column: 1 / -1;
     justify-self: center;
@@ -1858,58 +1860,83 @@ async function loadStats() {
 
 
 (function bindCopyLink() {
-  const URL = 'https://github.com/Fluffez/deskbar/releases/latest';
+  const GH_URL = 'https://github.com/Fluffez/deskbar/releases/latest';
   let lastCopyAt = 0;
-  function flashLink(a) {
+
+  function flashLink(a, ok) {
     if (!a) return;
     const orig = a.dataset.origText || a.textContent;
     a.dataset.origText = orig;
     a.classList.add('copied');
-    a.textContent = LANG === 'tr' ? 'Kopyaland\u0131!' : LANG === 'it' ? 'Copiato!' : 'Copied!';
+    a.textContent = ok
+      ? (LANG === 'tr' ? 'Kopyaland\u0131!' : LANG === 'it' ? 'Copiato!' : 'Copied!')
+      : (LANG === 'tr' ? 'Ctrl+C bas!' : 'Press Ctrl+C');
     clearTimeout(a._cpT);
-    a._cpT = setTimeout(() => { a.textContent = orig; a.classList.remove('copied'); }, 1800);
+    a._cpT = setTimeout(() => { a.textContent = orig; a.classList.remove('copied'); }, 2200);
   }
-  function handleCopy(e) {
-    const a = e.target && e.target.closest ? e.target.closest('#offline a, .hw-msg a') : null;
-    const chip = !a && connState === 'offline' && e.target && e.target.closest ? e.target.closest('#offline') : null;
-    const linkEl = a || (chip ? chip.querySelector('a') : null);
-    if (!linkEl) return;
-    const now = performance.now();
-    if (now - lastCopyAt < 250) return;
-    lastCopyAt = now;
-    e.preventDefault();
-    e.stopPropagation();
-    const url = linkEl.getAttribute('href') || URL;
-    // Try native clipboard FIRST before touching DOM focus
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(() => flashLink(linkEl)).catch(() => {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = url;
-          ta.setAttribute('readonly', '');
-          ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px';
-          document.body.appendChild(ta);
-          ta.select();
-          const ok = document.execCommand('copy');
-          document.body.removeChild(ta);
-          if (ok) flashLink(linkEl);
-        } catch {}
-      });
-    } else {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = url;
-        ta.setAttribute('readonly', '');
-        ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px';
-        document.body.appendChild(ta);
-        ta.select();
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        if (ok) flashLink(linkEl);
-      } catch {}
+
+  function execCopyInViewport(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:2px;height:2px;padding:0;border:0;outline:none;background:transparent;color:transparent;opacity:0.01;z-index:99999';
+      document.body.appendChild(ta);
+      ta.focus({ preventScroll: true });
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = !!document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
     }
   }
-  document.addEventListener('pointerup', handleCopy, true);
+
+  function selectTextNode(el) {
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch {}
+  }
+
+  function handleCopy(e) {
+    if (e.button != null && e.button !== 0) return;
+    const a = e.target && e.target.closest ? e.target.closest('#offline a, .hw-msg a') : null;
+    const chip = !a && e.target && e.target.closest ? e.target.closest('#offline') : null;
+    const linkEl = a || (chip ? chip.querySelector('a') : null);
+    if (!linkEl) return;
+
+    const now = performance.now();
+    if (now - lastCopyAt < 300) return;
+    lastCopyAt = now;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const url = linkEl.getAttribute('href') || GH_URL;
+    const syncOk = execCopyInViewport(url);
+    if (syncOk) {
+      flashLink(linkEl, true);
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url)
+        .then(() => flashLink(linkEl, true))
+        .catch(() => {
+          selectTextNode(linkEl);
+          flashLink(linkEl, false);
+        });
+    } else {
+      selectTextNode(linkEl);
+      flashLink(linkEl, false);
+    }
+  }
+
+  document.addEventListener('mousedown', handleCopy, true);
   document.addEventListener('click', handleCopy, true);
 })();
 
