@@ -1,0 +1,54 @@
+name: Build & Release Deskbar.zip
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+    paths-ignore:
+      - '.github/**'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to create or update (leave empty to update latest release)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package Deskbar.zip
+        run: |
+          rm -f Deskbar.zip
+          zip -r Deskbar.zip helper wallpaper LICENSE README.md SETUP.cmd SETUP.ps1
+          ls -lh Deskbar.zip
+
+      - name: Publish to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [[ -n "${INPUT_TAG}" ]]; then
+            TAG="${INPUT_TAG}"
+          else
+            TAG="$(gh release list --limit 1 --json tagName --jq '.[0].tagName')"
+            TAG="${TAG:-v1.0.0}"
+          fi
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "Updating Deskbar.zip on existing release ${TAG}"
+            gh release upload "${TAG}" Deskbar.zip --clobber
+          else
+            echo "Creating release ${TAG} with Deskbar.zip"
+            gh release create "${TAG}" Deskbar.zip --title "Deskbar ${TAG}" --generate-notes
+          fi
