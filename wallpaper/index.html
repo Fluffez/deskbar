@@ -1075,7 +1075,7 @@
     </section>
 
     <section class="card" id="c-music" data-drag="music" data-i18n-label="w_music">
-      <h2 id="mu-head" data-hue="mono"><span class="h2-txt" data-i18n="now_playing"></span><span class="ki divider-ki"></span><span class="mu-src" id="mu-src" data-no-kc></span><span class="eq-bars paused" id="mu-eq" aria-hidden="true"><i class="eq-bar"></i><i class="eq-bar"></i><i class="eq-bar"></i></span></h2>
+      <h2 id="mu-head" data-hue="mono"><span class="h2-txt" data-i18n="now_playing"></span><span class="ki divider-ki"></span><span class="mu-src" id="mu-src" data-no-kc></span><span class="eq-bars paused" id="mu-eq" aria-hidden="true"><i class="eq-bar"></i><i class="eq-bar"></i><i class="eq-bar"></i><i class="eq-bar"></i><i class="eq-bar"></i><i class="eq-bar"></i><i class="eq-bar"></i></span></h2>
       <div class="mu" data-no-kc>
         <div class="mu-cover" id="mu-cover">♪</div>
         <div class="mu-info">
@@ -2076,7 +2076,12 @@ function updateMusic() {
   setTxt($('mu-state'), '');
   const eq = $('mu-eq');
   const playing = MU.state === MI.PLAYBACK_PLAYING;
-  if (eq) eq.classList.toggle('paused', !playing);
+  if (eq) {
+    eq.classList.toggle('paused', !playing);
+    if (!playing && muEqBars) {
+      for (let i = 0; i < muEqBars.length; i++) muEqBars[i].style.transform = '';
+    }
+  }
   const ico = $('mu-toggle-ico');
   if (ico) ico.innerHTML = playing ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
   applyAccents();
@@ -2157,8 +2162,41 @@ if (window.wallpaperRegisterAudioListener) {
     audio.active = true;
   });
 }
+let muEqBars = null;
+function updateMiniEq() {
+  const eq = $('mu-eq');
+  if (!eq) return;
+  if (!muEqBars) muEqBars = eq.querySelectorAll('.eq-bar');
+  if (!audio.active || MU.state !== MI.PLAYBACK_PLAYING) return;
+  // 4 symmetric frequency bands radiating from center (index 3) outward to edges (0 & 6)
+  const band = (a, b) => {
+    let s = 0;
+    for (let i = a; i <= b; i++) s += audio.cur[i];
+    return Math.min(1, (s / (b - a + 1)) * 1.45);
+  };
+  const b0 = Math.max(0.16, band(0, 3));    // center (sub/bass)
+  const b1 = Math.max(0.16, band(4, 10));   // inner pair (low-mid)
+  const b2 = Math.max(0.16, band(11, 20));  // mid pair (mid-high)
+  const b3 = Math.max(0.16, band(21, 34));  // outer pair (highs)
+  const vals = [b3, b2, b1, b0, b1, b2, b3];
+  for (let i = 0; i < 7; i++) {
+    muEqBars[i].style.transform = `scaleY(${vals[i].toFixed(3)})`;
+  }
+}
+
 let audioCleared = true;
 function drawAudio() {
+  const hasLive = audio.active;
+  if (hasLive) {
+    let any = 0;
+    for (let i = 0; i < 64; i++) {
+      const tgt = audio.target[i];
+      audio.cur[i] += (tgt - audio.cur[i]) * (tgt > audio.cur[i] ? .42 : .18);
+      if (audio.cur[i] > 0.004) any = 1;
+    }
+    updateMiniEq();
+    if (!any) audio.active = false;
+  }
   if (!S.audio || !audio.active) {
     if (!audioCleared) {
       const cv = $('audio'), ctx = cv.getContext('2d');
@@ -2180,17 +2218,13 @@ function drawAudio() {
   ctx.fillStyle = grad;
   ctx.globalAlpha = .55;
   const n = 64, bw = w / (n * 2);
-  let energy = 0;
   for (let i = 0; i < n; i++) {
-    const tgt = audio.target[i]; audio.cur[i] += (tgt - audio.cur[i]) * (tgt > audio.cur[i] ? .42 : .18);
     const bh = audio.cur[i] * h;
     if (bh > 0.5) {
-      energy = 1;
       ctx.fillRect(w / 2 + i * bw + 1, h - bh, bw - 2, bh);
       ctx.fillRect(w / 2 - (i + 1) * bw + 1, h - bh, bw - 2, bh);
     }
   }
-  if (!energy) audio.active = false;
 }
 let lastMuTick = 0;
 function frame(now) {
