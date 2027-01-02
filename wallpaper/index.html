@@ -2168,16 +2168,21 @@ function updateMiniEq() {
   if (!eq) return;
   if (!muEqBars) muEqBars = eq.querySelectorAll('.eq-bar');
   if (!audio.active || MU.state !== MI.PLAYBACK_PLAYING) return;
-  // 4 symmetric frequency bands radiating from center (index 3) outward to edges (0 & 6)
-  const band = (a, b) => {
-    let s = 0;
-    for (let i = a; i <= b; i++) s += audio.cur[i];
-    return Math.min(1, (s / (b - a + 1)) * 1.45);
+  // Blend peak + average per band and apply frequency compensation so mids/highs pop too
+  const band = (a, b, boost) => {
+    let sum = 0, peak = 0;
+    for (let i = a; i <= b; i++) {
+      const v = audio.cur[i];
+      sum += v;
+      if (v > peak) peak = v;
+    }
+    const raw = (peak * 0.65 + (sum / (b - a + 1)) * 0.35) * boost;
+    return Math.max(0.14, Math.min(1, Math.pow(Math.max(0, raw), 0.72)));
   };
-  const b0 = Math.max(0.16, band(0, 3));    // center (sub/bass)
-  const b1 = Math.max(0.16, band(4, 10));   // inner pair (low-mid)
-  const b2 = Math.max(0.16, band(11, 20));  // mid pair (mid-high)
-  const b3 = Math.max(0.16, band(21, 34));  // outer pair (highs)
+  const b0 = band(0, 3, 2.2);    // center (sub/bass)
+  const b1 = band(4, 10, 2.8);   // inner pair (low-mid)
+  const b2 = band(11, 20, 3.6);  // mid pair (mid-high)
+  const b3 = band(21, 34, 4.4);  // outer pair (highs)
   const vals = [b3, b2, b1, b0, b1, b2, b3];
   for (let i = 0; i < 7; i++) {
     muEqBars[i].style.transform = `scaleY(${vals[i].toFixed(3)})`;
