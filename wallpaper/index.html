@@ -198,7 +198,7 @@
     user-select: none;
   }
   #bg, #glow, #dim, #grid, #night { position: fixed; inset: 0; pointer-events: none; }
-  #bg { background-size: cover; background-position: center; z-index: 0; }
+  #bg { background-size: cover; background-position: center; background-repeat: no-repeat; z-index: 0; will-change: transform; }
   #dim { background: #000; opacity: 0; transition: opacity .4s; z-index: 0; }
   #glow {
     opacity: var(--glow-show);
@@ -2155,12 +2155,15 @@ function applyBgTransform() {
   const z = Math.max(100, Math.min(200, Number(S.bgZoom) || 100));
   const fit = S.bgFit || 'cover';
   const pos = S.bgPos || 'center';
+  bg.style.backgroundRepeat = 'no-repeat';
   bg.style.backgroundSize = fit === 'fill' ? '100% 100%' : fit;
   bg.style.backgroundPosition = pos;
-  bg.style.transform = z > 100 ? `scale(${(z / 100).toFixed(2)})` : '';
+  bg.style.transformOrigin = pos;
+  bg.style.transform = z > 100 ? `scale(${(z / 100).toFixed(3)})` : '';
   vid.style.objectFit = fit;
   vid.style.objectPosition = pos;
-  vid.style.transform = z > 100 ? `scale(${(z / 100).toFixed(2)})` : '';
+  vid.style.transformOrigin = pos;
+  vid.style.transform = z > 100 ? `scale(${(z / 100).toFixed(3)})` : '';
 }
 function updateBackground() {
   const vid = $('bg-video');
@@ -2260,7 +2263,8 @@ window.wallpaperPropertyListener = {
     if (p.bgzoom) S.bgZoom = Number(p.bgzoom.value) || 100;
     if (p.showsky) S.sky = p.showsky.value;
     if (p.backgrounddim) root.setProperty('--dim', p.backgrounddim.value / 100);
-    if (p.backgroundimage || p.usewinbg || p.bgfit || p.bgpos || p.bgzoom || p.backgrounddim || p.showsky) updateBackground();
+    if (p.bgfit || p.bgpos || p.bgzoom) applyBgTransform();
+    if (p.backgroundimage || p.usewinbg || p.backgrounddim || p.showsky) updateBackground();
     if (p.weathercity) {
       // il campo di testo invia un evento per ogni tasto: aspetta che l'utente finisca di scrivere
       S.weatherCity = (p.weathercity.value || '').trim();
