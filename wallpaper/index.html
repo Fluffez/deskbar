@@ -1568,18 +1568,66 @@ function renderTop() {
 // i dati arrivano dall'helper, un piccolo server raggiungibile solo da questo PC
 const HELPER_URL = 'http://127.0.0.1:47811/stats';
 
-function prettyMediaApp(app) {
-  const s = String(app || '');
-  if (!s) return '';
+function extractArtColors(img) {
+  try {
+    const cv = document.createElement('canvas');
+    cv.width = 16; cv.height = 16;
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, 16, 16);
+    const data = ctx.getImageData(0, 0, 16, 16).data;
+    let bestR = 154, bestG = 107, bestB = 255, bestScore = -1;
+    let sumR = 0, sumG = 0, sumB = 0, cnt = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i], g = data[i + 1], b = data[i + 2];
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const sat = max ? (max - min) / max : 0;
+      const lum = (max + min) / 510;
+      if (lum > 0.14 && lum < 0.88) {
+        sumR += r; sumG += g; sumB += b; cnt++;
+        const score = sat * 1.4 + (0.5 - Math.abs(lum - 0.55));
+        if (score > bestScore) { bestScore = score; bestR = r; bestG = g; bestB = b; }
+      }
+    }
+    if (bestScore < 0.25 && cnt > 0) {
+      bestR = Math.round(sumR / cnt); bestG = Math.round(sumG / cnt); bestB = Math.round(sumB / cnt);
+    }
+    // Slight brightness lift if very dark so text/bars always stay legible
+    const lift = (v, k) => Math.max(0, Math.min(255, Math.round(v + (255 - v) * k)));
+    const pCol = `rgb(${lift(bestR, 0.08)},${lift(bestG, 0.08)},${lift(bestB, 0.08)})`;
+    const sCol = `rgb(${lift(bestR, 0.36)},${lift(bestG, 0.36)},${lift(bestB, 0.36)})`;
+    return { primaryColor: pCol, secondaryColor: sCol };
+  } catch {
+    return null;
+  }
+}
+function prettyMediaApp(app, artist, album) {
+  const s = String(app || '').trim();
+  const meta = `${artist || ''} ${album || ''}`;
   if (/spotify/i.test(s)) return 'Spotify';
-  if (/chrome/i.test(s)) return 'Chrome';
-  if (/msedge|edge/i.test(s)) return 'Edge';
-  if (/firefox/i.test(s)) return 'Firefox';
-  if (/\bzen\b/i.test(s)) return 'Zen';
-  if (/brave/i.test(s)) return 'Brave';
-  if (/opera/i.test(s)) return 'Opera';
+  if (/youtube/i.test(meta) || /youtube/i.test(s)) return 'YouTube';
+  if (/soundcloud/i.test(meta) || /soundcloud/i.test(s)) return 'SoundCloud';
+  if (/tidal/i.test(s)) return 'TIDAL';
+  if (/deezer/i.test(s)) return 'Deezer';
+  if (/applemusic|itunes/i.test(s)) return 'Apple Music';
+  if (/yandex/i.test(s)) return 'Yandex Music';
   if (/vlc/i.test(s)) return 'VLC';
-  return s.replace(/\.exe$/i, '').split(/[!.\\/]/).pop().slice(0, 14);
+  if (/musicbee/i.test(s)) return 'MusicBee';
+  if (/foobar/i.test(s)) return 'foobar2000';
+  if (/aimp/i.test(s)) return 'AIMP';
+  if (/\bzen\b|zen-browser|zenbrowser/i.test(s)) return 'Zen';
+  if (/brave/i.test(s)) return 'Brave';
+  if (/vivaldi/i.test(s)) return 'Vivaldi';
+  if (/opera/i.test(s)) return 'Opera';
+  if (/msedge|edge/i.test(s)) return 'Edge';
+  if (/chrome|chromium/i.test(s)) return 'Chrome';
+  if (/firefox|mozilla|308046B0AF4A39CB/i.test(s)) return 'Firefox';
+  if (!s) return '';
+  let clean = s.replace(/\.exe$/i, '').split(/[!.\\/]/).pop() || '';
+  // Never display ugly Windows AUMID hashes or random numbers (e.g. "23124572" or "308046B0AF4A39CB")
+  if (!clean || /^[0-9A-Fa-f]{6,}$/.test(clean) || /^\d+$/.test(clean) || /[0-9]{4,}/.test(clean) || clean.length > 16) {
+    return 'Browser';
+  }
+  return clean;
 }
 let mediaHelperOk = false;
 let mediaBusy = false;
@@ -1614,7 +1662,7 @@ async function pollMediaState() {
           MU.dur = Number(d.dur) || 0;
           MU.at = performance.now();
         }
-        setTxt($('mu-src'), prettyMediaApp(d.app));
+        setTxt($('mu-src'), prettyMediaApp(d.app, d.artist, d.album));
         setTxt($('mu-artist'), d.artist || '');
         setTxt($('mu-album'), d.album || '');
         const newArtKey = d.artKey || '';
@@ -1623,10 +1671,13 @@ async function pollMediaState() {
           if (newArtKey) {
             const artUrl = `http://127.0.0.1:47811/media-art?mode=${S.mediaSource || 'auto'}&k=${encodeURIComponent(newArtKey)}`;
             const img = new Image();
+            img.crossOrigin = 'anonymous';
             img.onload = () => {
               if (curArtKey === newArtKey) {
                 $('mu-cover').style.backgroundImage = `url("${artUrl}")`;
                 $('mu-cover').classList.add('has-art');
+                const cols = extractArtColors(img);
+                if (cols) { MU.colors = cols; applyAccents(); }
               }
             };
             img.onerror = () => {
@@ -1640,6 +1691,7 @@ async function pollMediaState() {
           } else {
             $('mu-cover').style.backgroundImage = '';
             $('mu-cover').classList.remove('has-art');
+            MU.colors = null; applyAccents();
           }
         }
         if (changed) updateMusicProgress();
@@ -2278,7 +2330,7 @@ window.wallpaperPropertyListener = {
       S.weatherCity = (p.weathercity.value || '').trim();
       clearTimeout(cityTimer); cityTimer = setTimeout(loadWeather, 1200);
     }
-    if (p.accentcolor || p.accentcolor2 || p.musiccolors) applyAccents();
+    if (p.accentcolor || p.accentcolor2 || p.musiccolors) { if (p.musiccolors && p.musiccolors.value && !MU.colors) curArtKey = ''; applyAccents(); }
     if (p.musichideidle) updateMusic();
     if (p.sensorshideidle && last) renderSensors(last.hw);
     else if (p.sensorshideidle && !last) $('c-sensors').classList.toggle('idle', S.sensorsHideIdle);
