@@ -6,6 +6,18 @@
 
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
+
+# Block running directly from inside WinRAR / 7-Zip / Windows ZIP Explorer temp folder
+if ($root -match '\\Rar\$|\\7z[OE]|\\Temp\d+_|\.zip\\|\.rar\\') {
+    Write-Host ""
+    Write-Host "==============================================================" -ForegroundColor Red
+    Write-Host " ERROR: You opened Deskbar from inside a ZIP / RAR archive!" -ForegroundColor Red
+    Write-Host ""
+    Write-Host " Please EXTRACT all files to a normal folder first" -ForegroundColor Yellow
+    Write-Host " (e.g. Desktop\Deskbar), then run SETUP.cmd from there." -ForegroundColor Yellow
+    Write-Host "==============================================================" -ForegroundColor Red
+    exit 1
+}
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 
 function Test-LocalPort([int]$Port, [int]$TimeoutMs = 200) {
