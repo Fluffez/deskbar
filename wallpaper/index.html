@@ -1154,7 +1154,7 @@ function applyI18n() {
   document.querySelectorAll('[data-i18n-label]').forEach(el => { el.dataset.label = t(el.dataset.i18nLabel); });
 }
 const S = {
-  h24: true, secs: true, dateFormat: 'dmy', audio: true, audioGain: 1.8, audioHeight: 16, sys: true, year: true, week: true, doy: true,
+  h24: true, secs: true, dateFormat: 'dmy', tempUnit: 'c', audio: true, audioGain: 1.8, audioHeight: 16, sys: true, year: true, week: true, doy: true,
   edit: false, snap: true, grid: 20, autoFit: true,
   showName: false, customName: '', winName: '',
   clock: true, clockStyle: 'digital', analogNumbers: true,
@@ -1184,6 +1184,13 @@ function uptime(s) {
 }
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${pad(s % 60)}`; };
 const tempColor = t => t >= 80 ? 'var(--hot)' : t >= 65 ? 'var(--warm)' : 'var(--text)';
+const tempUnitSym = () => S.tempUnit === 'f' ? '°F' : '°C';
+function fmtTemp(c, d = 0) {
+  if (c == null || isNaN(c)) return '–';
+  const v = S.tempUnit === 'f' ? (Number(c) * 9 / 5 + 32) : Number(c);
+  return v.toFixed(d);
+}
+const fmtWind = kmh => S.tempUnit === 'f' ? `${Math.round(kmh * 0.621371)} mph` : `${Math.round(kmh)} km/h`;
 const num = (v, d = 0) => v == null || isNaN(v) ? '–' : Number(v).toFixed(d);
 
 /* ---------- Orologio ---------- */
@@ -1388,11 +1395,11 @@ function apply(d) {
   const hw = d.hw || null;
 
   setGauge('cpu', d.cpu);
-  $('cpu-sub').textContent = [d.cores ? `${d.cores} ${t('threads')}` : '', hw && hw.cpuTemp != null ? `${num(hw.cpuTemp)}°C` : ''].filter(Boolean).join(' · ');
+  $('cpu-sub').textContent = [d.cores ? `${d.cores} ${t('threads')}` : '', hw && hw.cpuTemp != null ? `${fmtTemp(hw.cpuTemp)}${tempUnitSym()}` : ''].filter(Boolean).join(' · ');
   setGauge('ram', d.ramUsed / d.ramTot * 100);
   $('ram-sub').textContent = `${bytes(d.ramUsed)} / ${bytes(d.ramTot, 0)}`;
   setGauge('gpu', d.gpu);
-  $('gpu-sub').textContent = hw && hw.gpuTemp != null ? `${num(hw.gpuTemp)}°C · ${num(hw.gpuClock)} MHz` : (d.gpu == null ? 'n/d' : '3D');
+  $('gpu-sub').textContent = hw && hw.gpuTemp != null ? `${fmtTemp(hw.gpuTemp)}${tempUnitSym()} · ${num(hw.gpuClock)} MHz` : (d.gpu == null ? 'n/d' : '3D');
 
   renderSensors(hw);
   renderDisks();
@@ -1441,7 +1448,8 @@ function renderSensors(hw) {
     const v = temps[i][1], tile = tNodes[i];
     const b = tile.firstElementChild, bar = tile.lastElementChild.firstElementChild;
     b.style.color = tempColor(v);
-    setTxt(b.firstElementChild, num(v));
+    setTxt(b.firstElementChild, fmtTemp(v));
+    setTxt(b.lastElementChild, tempUnitSym());
     bar.classList.toggle('warn', v >= 80);
     bar.style.transform = `scaleX(${Math.max(0, Math.min(1, v / 100)).toFixed(4)})`;
   }
@@ -1480,7 +1488,7 @@ function renderSensors(hw) {
   for (let i = 0; i < cores.length; i++) {
     const c = cores[i], el = cNodes[i];
     el.firstElementChild.firstElementChild.style.transform = `scaleY(${Math.max(0, Math.min(1, c.l / 100)).toFixed(4)})`;
-    setTxt(el.lastElementChild.lastElementChild, c.t != null ? num(c.t) + '°' : num(c.l) + '%');
+    setTxt(el.lastElementChild.lastElementChild, c.t != null ? fmtTemp(c.t) + '°' : num(c.l) + '%');
   }
 
   let rawFans = [].concat(hw.fans || []);
@@ -1532,7 +1540,7 @@ function renderDisks() {
       setTxt(io.children[0], S.diskIO ? `${t('read')} ${rate(k.r || 0)}` : '');
       setTxt(io.children[1], S.diskIO ? `${t('write')} ${rate(k.w || 0)}` : '');
       const te = io.children[2];
-      if (S.diskTemp && k.temp != null) { setTxt(te, `${num(k.temp)}°C`); te.style.color = tempColor(k.temp); }
+      if (S.diskTemp && k.temp != null) { setTxt(te, `${fmtTemp(k.temp)}${tempUnitSym()}`); te.style.color = tempColor(k.temp); }
       else setTxt(te, '');
     }
   }
@@ -1916,20 +1924,20 @@ function renderWeather(w) {
   if (titleTxt) titleTxt.textContent = `${t('weather')} · ${WX.name}`;
   else $('wx-title').textContent = `${t('weather')} · ${WX.name}`;
   $('wx-icon').innerHTML = WX_SVG[wxIconKey(c.weather_code, c.is_day)];
-  $('wx-temp').textContent = `${Math.round(c.temperature_2m)}°`;
+  $('wx-temp').textContent = `${fmtTemp(c.temperature_2m)}°`;
   $('wx-desc').textContent = now.text;
   $('wx-meta').innerHTML =
-    `<div><span>${t('feels')}</span> ${Math.round(c.apparent_temperature)}°</div>` +
+    `<div><span>${t('feels')}</span> ${fmtTemp(c.apparent_temperature)}°</div>` +
     `<div><span>${t('humidity')}</span> ${c.relative_humidity_2m}%</div>` +
-    `<div><span>${t('minmax')}</span> ${Math.round(dy.temperature_2m_min[0])}° / ${Math.round(dy.temperature_2m_max[0])}°</div>` +
-    `<div><span>${t('wind')}</span> ${Math.round(c.wind_speed_10m)} km/h</div>`;
+    `<div><span>${t('minmax')}</span> ${fmtTemp(dy.temperature_2m_min[0])}° / ${fmtTemp(dy.temperature_2m_max[0])}°</div>` +
+    `<div><span>${t('wind')}</span> ${fmtWind(c.wind_speed_10m)}</div>`;
   $('wx-sun').innerHTML = `${WX_SVG.sunrise}${t('sunrise')} ${dy.sunrise[0].slice(11, 16)} &nbsp;\u00B7&nbsp; ${WX_SVG.sunset}${t('sunset')} ${dy.sunset[0].slice(11, 16)}`;
   let days = '';
   for (let i = 1; i < Math.min(6, dy.time.length); i++) {
     const dt = new Date(dy.time[i] + 'T12:00');
     const name = cap(dt.toLocaleDateString(t('locale'), { weekday: 'short' }).replace('.', ''));
     const pr = dy.precipitation_probability_max ? dy.precipitation_probability_max[i] : null;
-    days += `<div><b>${name}</b><i>${WX_SVG[wxIconKey(dy.weather_code[i], 1)]}</i>${Math.round(dy.temperature_2m_max[i])}° <small>${Math.round(dy.temperature_2m_min[i])}°</small>`
+    days += `<div><b>${name}</b><i>${WX_SVG[wxIconKey(dy.weather_code[i], 1)]}</i>${fmtTemp(dy.temperature_2m_max[i])}° <small>${fmtTemp(dy.temperature_2m_min[i])}°</small>`
       + (pr != null ? `<br><small class="drop">${WX_SVG.drop}${pr}%</small>` : '') + '</div>';
   }
   $('wx-days').innerHTML = days;
@@ -2223,7 +2231,7 @@ window.wallpaperPropertyListener = {
   applyUserProperties(p) {
     for (const k in VISIBILITY) if (p[k]) $(VISIBILITY[k]).classList.toggle('off', !p[k].value);
     const set = (key, prop, fn = v => v) => { if (p[key]) S[prop] = fn(p[key].value); };
-    set('use24h', 'h24'); set('showseconds', 'secs'); set('dateformat', 'dateFormat'); set('showaudio', 'audio');
+    set('use24h', 'h24'); set('showseconds', 'secs'); set('dateformat', 'dateFormat'); set('tempunit', 'tempUnit'); set('showaudio', 'audio');
     if (p.audiogain) S.audioGain = Math.max(0.2, Number(p.audiogain.value) / 100);
     if (p.audioheight) { S.audioHeight = Number(p.audioheight.value); root.setProperty('--audio-h', S.audioHeight + 'vh'); }
     set('showsysinfo', 'sys'); set('showyear', 'year'); set('showweek', 'week'); set('showdayofyear', 'doy');
@@ -2275,7 +2283,7 @@ window.wallpaperPropertyListener = {
     if (p.sensorshideidle && last) renderSensors(last.hw);
     else if (p.sensorshideidle && !last) $('c-sensors').classList.toggle('idle', S.sensorsHideIdle);
     tickGreeting(); tickDate(new Date()); updateNight();
-    renderDisks(); renderTop(); if (last) renderSensors(last.hw);
+    renderDisks(); renderTop(); if (last) { $('cpu-sub').textContent = [last.cores ? `${last.cores} ${t('threads')}` : '', last.hw && last.hw.cpuTemp != null ? `${fmtTemp(last.hw.cpuTemp)}${tempUnitSym()}` : ''].filter(Boolean).join(' · '); $('gpu-sub').textContent = last.hw && last.hw.gpuTemp != null ? `${fmtTemp(last.hw.gpuTemp)}${tempUnitSym()} · ${num(last.hw.gpuClock)} MHz` : (last.gpu == null ? 'n/d' : '3D'); renderSensors(last.hw); } if (p.tempunit && lastWeather) renderWeather(lastWeather);
     updateGroups();
   }
 };
