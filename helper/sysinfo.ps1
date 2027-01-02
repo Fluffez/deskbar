@@ -33,6 +33,7 @@ if (-not $Once -and -not $owned) { exit }
 $shared = [hashtable]::Synchronized(@{
     StatsJson = '{"ts":0}'
     Ready     = $false
+    WakeGen   = 0
 })
 
 # ---------- Background Stats Collector Runspace ----------
@@ -88,10 +89,51 @@ $statsScript = {
     $prevCpu = @{}
     $lastHw = $null
     $lastHwAt = [datetime]::MinValue
+    $lastLoopAt = Get-Date
+    $lastLhmLaunch = [datetime]::MinValue
+    $cachedLhmExe = $null
 
     function Test-PortFast([int]$p) {
         $c = New-Object System.Net.Sockets.TcpClient
         try { return $c.ConnectAsync('127.0.0.1', $p).Wait(600) -and $c.Connected } catch { return $false } finally { $c.Close() }
+    }
+
+    function Find-LhmExeFast {
+        if ($script:cachedLhmExe -and (Test-Path -LiteralPath $script:cachedLhmExe)) { return $script:cachedLhmExe }
+        $roots = @(
+            (Join-Path $env:LOCALAPPDATA 'LibreHardwareMonitor'),
+            (Join-Path $env:ProgramFiles 'LibreHardwareMonitor'),
+            (Join-Path ${env:ProgramFiles(x86)} 'LibreHardwareMonitor'),
+            'C:\LibreHardwareMonitor',
+            (Join-Path $env:LOCALAPPDATA 'VerticalSystemClock\lhm')
+        )
+        foreach ($r in $roots) {
+            if (-not $r) { continue }
+            $cand = Join-Path $r 'LibreHardwareMonitor.exe'
+            if (Test-Path -LiteralPath $cand) { $script:cachedLhmExe = $cand; return $cand }
+        }
+        $wgRoot = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages'
+        if (Test-Path -LiteralPath $wgRoot) {
+            $pkg = Get-ChildItem -LiteralPath $wgRoot -Directory -Filter '*LibreHardwareMonitor*' -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($pkg) {
+                $cand = Join-Path $pkg.FullName 'LibreHardwareMonitor.exe'
+                if (Test-Path -LiteralPath $cand) { $script:cachedLhmExe = $cand; return $cand }
+            }
+        }
+        return $null
+    }
+
+    function Ensure-LhmRunning {
+        if (Test-PortFast $LhmPort) { return }
+        if (((Get-Date) - $script:lastLhmLaunch).TotalSeconds -lt 30) { return }
+        $proc = Get-Process -Name 'LibreHardwareMonitor' -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($proc) { return }
+        $exe = Find-LhmExeFast
+        if (-not $exe) { return }
+        $script:lastLhmLaunch = Get-Date
+        try {
+            Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe -Parent) -WindowStyle Minimized -ErrorAction SilentlyContinue
+        } catch {}
     }
 
     function Get-CachedLhm {
@@ -190,6 +232,20 @@ $statsScript = {
     $runs = 0
     while ($true) {
         $now = Get-Date
+        $gap = ($now - $lastLoopAt).TotalSeconds
+        $lastLoopAt = $now
+        if ($gap -gt 20) {
+            # PC just resumed from Sleep / Hibernate: clear stale sensor cache & force wake refresh
+            $script:lastHw = $null
+            $script:lastHwAt = [datetime]::MinValue
+            $script:lastLhmLaunch = [datetime]::MinValue
+            $shared.WakeGen = [int]$shared.WakeGen + 1
+            Ensure-LhmRunning
+        } elseif (($runs % 15) -eq 0) {
+            # Periodic watchdog: silently bring LHM back if it crashed or closed
+            Ensure-LhmRunning
+        }
+
         $cpu = (Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'").PercentProcessorTime
         $os = Get-CimInstance Win32_OperatingSystem
         $ramTot  = [double]$os.TotalVisibleMemorySize * 1KB
@@ -343,8 +399,16 @@ $script:asTaskGen = $null
 $script:cachedArtKey = ''
 $script:cachedArtBytes = $null
 $script:cachedArtCt = 'image/jpeg'
+$script:seenWakeGen = 0
 
 function Init-Gsmtc {
+    if ($script:seenWakeGen -ne [int]$shared.WakeGen) {
+        $script:seenWakeGen = [int]$shared.WakeGen
+        $script:gsmtcMgr = $null
+        $script:cachedArtKey = ''
+        $script:cachedArtBytes = $null
+        Write-Log "wake refresh triggered (gen $($script:seenWakeGen))"
+    }
     if ($script:gsmtcMgr) { return }
     try {
         Add-Type -AssemblyName System.Runtime.WindowsRuntime
