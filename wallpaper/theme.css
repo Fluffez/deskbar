@@ -140,12 +140,12 @@ body.no-grain::after {
   transform: scaleX(0);
 }
 
-/* 7-Bar Mirrored Real-Time Audio Equalizer (center-out, up & down) */
+/* 5-Bar Dynamic Island Pill Equalizer (centered, real-time audio) */
 .eq-bars {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 2.5px;
   height: 16px;
   margin-left: 8px;
   vertical-align: middle;
@@ -153,18 +153,18 @@ body.no-grain::after {
 
 .eq-bar {
   display: block;
-  width: 2px;
+  width: 3px;
   height: 100%;
-  border-radius: 99px;
+  border-radius: 999px;
   background: var(--accent);
   transform-origin: center;
-  transform: scaleY(0.14);
+  transform: scaleY(0.24);
   will-change: transform;
   transition: opacity 0.2s ease;
 }
 
 .eq-bars.paused .eq-bar {
-  transform: scaleY(0.14);
+  transform: scaleY(0.24);
   opacity: 0.35;
 }
 
