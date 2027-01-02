@@ -1075,7 +1075,7 @@
     </section>
 
     <section class="card" id="c-music" data-drag="music" data-i18n-label="w_music">
-      <h2 id="mu-head" data-hue="mono"><span class="h2-txt" data-i18n="now_playing"></span><span class="ki divider-ki"></span><span class="mu-src" id="mu-src" data-no-kc></span><span class="eq-bars paused" id="mu-eq" aria-hidden="true"><i class="eq-bar"></i><i class="eq-bar"></i><i class="eq-bar"></i><i class="eq-bar"></i><i class="eq-bar"></i><i class="eq-bar"></i><i class="eq-bar"></i></span></h2>
+      <h2 id="mu-head" data-hue="mono"><span class="h2-txt" data-i18n="now_playing"></span><span class="ki divider-ki"></span><span class="mu-src" id="mu-src" data-no-kc></span><span class="eq-bars paused" id="mu-eq" aria-hidden="true"><i class="eq-bar"></i><i class="eq-bar"></i><i class="eq-bar"></i><i class="eq-bar"></i><i class="eq-bar"></i></span></h2>
       <div class="mu" data-no-kc>
         <div class="mu-cover" id="mu-cover">♪</div>
         <div class="mu-info">
@@ -2168,7 +2168,7 @@ function updateMiniEq() {
   if (!eq) return;
   if (!muEqBars) muEqBars = eq.querySelectorAll('.eq-bar');
   if (!audio.active || MU.state !== MI.PLAYBACK_PLAYING) return;
-  // Blend peak + average per band and apply frequency compensation so mids/highs pop too
+  // 5-bar Dynamic Island style: chunky pill bars, strong center energy, slight organic taper
   const band = (a, b, boost) => {
     let sum = 0, peak = 0;
     for (let i = a; i <= b; i++) {
@@ -2177,14 +2177,16 @@ function updateMiniEq() {
       if (v > peak) peak = v;
     }
     const raw = (peak * 0.65 + (sum / (b - a + 1)) * 0.35) * boost;
-    return Math.max(0.14, Math.min(1, Math.pow(Math.max(0, raw), 0.72)));
+    return Math.max(0.24, Math.min(1, Math.pow(Math.max(0, raw), 0.72)));
   };
-  const b0 = band(0, 3, 2.2);    // center (sub/bass)
-  const b1 = band(4, 10, 2.8);   // inner pair (low-mid)
-  const b2 = band(11, 20, 3.6);  // mid pair (mid-high)
-  const b3 = band(21, 34, 4.4);  // outer pair (highs)
-  const vals = [b3, b2, b1, b0, b1, b2, b3];
-  for (let i = 0; i < 7; i++) {
+  const vals = [
+    Math.min(1, band(18, 30, 3.8) * 0.72), // outer left
+    band(3, 9, 2.5),                       // inner left
+    band(0, 4, 2.4),                       // center peak
+    band(6, 15, 3.0),                      // inner right
+    Math.min(1, band(24, 38, 4.4) * 0.68)  // outer right
+  ];
+  for (let i = 0; i < 5; i++) {
     muEqBars[i].style.transform = `scaleY(${vals[i].toFixed(3)})`;
   }
 }
