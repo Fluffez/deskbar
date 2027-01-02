@@ -1,22 +1,37 @@
-﻿# Deskbar - One-Click Setup (error-resilient)
+# Deskbar - One-Click Setup (fast, error-resilient)
 # 1) Unblocks extracted files (handles spaces, Turkish chars, apostrophes)
 # 2) Installs & verifies local helper (127.0.0.1:47811) - non-fatal on error
-# 3) Auto-installs & configures LibreHardwareMonitor (Port 8085) - non-fatal on error
+# 3) Auto-installs & configures LibreHardwareMonitor (Port 8085) - no double-UAC hang
 # 4) Finds Wallpaper Engine (HKCU + HKLM + libraryfolders.vdf + C..G) and loads Deskbar
 
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+
+function Test-LocalPort([int]$Port, [int]$TimeoutMs = 200) {
+    $c = New-Object System.Net.Sockets.TcpClient
+    try {
+        $ar = $c.BeginConnect('127.0.0.1', $Port, $null, $null)
+        if ($ar.AsyncWaitHandle.WaitOne($TimeoutMs, $false) -and $c.Connected) { return $true }
+        return $false
+    } catch { return $false } finally { $c.Close() }
+}
 
 Write-Host ""
 Write-Host "=== Deskbar Setup ===" -ForegroundColor Cyan
+if ($isAdmin) {
+    Write-Host "Running with Administrator privileges." -ForegroundColor DarkGray
+} else {
+    Write-Host "Running in standard user mode (LHM auto-start task requires Admin)." -ForegroundColor DarkGray
+}
 
-# 0. Unblock files downloaded from browser/Discord (prevents ExecutionPolicy/SmartScreen blocks)
+# 0. Unblock files downloaded from browser/Discord
 try {
     Get-ChildItem -LiteralPath $root -Recurse -File -ErrorAction SilentlyContinue |
         Unblock-File -ErrorAction SilentlyContinue
 } catch {}
 
-# Check required files before doing anything
+# Check required files
 $required = @(
     'helper\install.ps1',
     'helper\sysinfo.ps1',
@@ -30,40 +45,36 @@ $missing = $required | Where-Object { -not (Test-Path -LiteralPath (Join-Path $r
 if ($missing) {
     Write-Host "ERROR: Missing files in extracted folder:" -ForegroundColor Red
     $missing | ForEach-Object { Write-Host "  - $_" -ForegroundColor Red }
-    Write-Host "Make sure you extracted the ENTIRE ZIP before running SETUP.cmd." -ForegroundColor Yellow
+    Write-Host "Extract the ENTIRE ZIP before running SETUP.cmd." -ForegroundColor Yellow
     exit 1
 }
 
-# 1. Install helper (isolated try/catch so a helper failure never stops wallpaper install)
+# 1. Install helper (isolated)
 Write-Host "[1/4] Installing local system helper..." -ForegroundColor Yellow
 try {
     $helperInstaller = Join-Path $root 'helper\install.ps1'
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $helperInstaller
     $helperOk = $false
-    try {
-        $null = Invoke-RestMethod -Uri 'http://127.0.0.1:47811/stats' -TimeoutSec 4 -ErrorAction Stop
-        $helperOk = $true
-    } catch {}
+    for ($i = 0; $i -lt 12; $i++) {
+        if (Test-LocalPort 47811 200) { $helperOk = $true; break }
+        Start-Sleep -Milliseconds 300
+    }
     if ($helperOk) {
-        Write-Host "      OK: Helper verified at http://127.0.0.1:47811/stats" -ForegroundColor Green
+        Write-Host "      OK: Helper live at 127.0.0.1:47811" -ForegroundColor Green
     } else {
         Write-Host "      WARN: Helper did not respond yet. Log: $env:LOCALAPPDATA\VerticalSystemClock\helper.log" -ForegroundColor Yellow
     }
 } catch {
-    Write-Host "      WARN: Helper step had an error: $($_.Exception.Message)" -ForegroundColor Yellow
+    Write-Host "      WARN: Helper step failed: $($_.Exception.Message)" -ForegroundColor Yellow
     Write-Host "            Continuing with Wallpaper Engine setup..." -ForegroundColor Gray
 }
 
-# 2. Auto-install & configure LibreHardwareMonitor (optional, non-fatal)
+# 2. Auto-install & configure LibreHardwareMonitor (fast TCP check, no double-UAC hang!)
 Write-Host "[2/4] Setting up LibreHardwareMonitor (Port 8085)..." -ForegroundColor Yellow
-$lhmLive = $false
-try {
-    $null = Invoke-RestMethod -Uri 'http://127.0.0.1:8085/data.json' -TimeoutSec 2 -ErrorAction Stop
-    $lhmLive = $true
-} catch {}
+$lhmLive = Test-LocalPort 8085 200
 
 if ($lhmLive) {
-    Write-Host "      OK: LibreHardwareMonitor already running on port 8085." -ForegroundColor Green
+    Write-Host "      OK: LibreHardwareMonitor already live on port 8085." -ForegroundColor Green
 } else {
     function Find-LhmExe {
         $direct = @(
@@ -87,10 +98,10 @@ if ($lhmLive) {
 
     $lhmExe = Find-LhmExe
     if (-not $lhmExe -and (Get-Command winget -ErrorAction SilentlyContinue)) {
-        Write-Host "      Installing via winget (please wait)..." -ForegroundColor Gray
+        Write-Host "      Installing LibreHardwareMonitor via winget..." -ForegroundColor Gray
         try {
             $null = & winget install LibreHardwareMonitor.LibreHardwareMonitor --accept-package-agreements --accept-source-agreements --silent 2>&1
-            Start-Sleep -Milliseconds 800
+            Start-Sleep -Milliseconds 500
             $lhmExe = Find-LhmExe
         } catch {
             Write-Host "      WARN: winget install failed: $($_.Exception.Message)" -ForegroundColor Yellow
@@ -101,9 +112,10 @@ if ($lhmLive) {
         $lhmDir = Split-Path -Parent $lhmExe
         $lhmCfg = Join-Path $lhmDir 'LibreHardwareMonitor.config'
 
+        # Stop running instance briefly so it doesn't overwrite our config on exit
         $runningLhm = Get-Process -Name 'LibreHardwareMonitor' -ErrorAction SilentlyContinue
         if ($runningLhm) {
-            try { $runningLhm | Stop-Process -Force -ErrorAction Stop; Start-Sleep -Milliseconds 600 } catch {}
+            try { $runningLhm | Stop-Process -Force -ErrorAction Stop; Start-Sleep -Milliseconds 400 } catch {}
         }
 
         try {
@@ -137,34 +149,42 @@ if ($lhmLive) {
                 }
             }
             $xml.Save($lhmCfg)
-            Write-Host "      OK: Configured Remote Web Server (127.0.0.1:8085, start minimized)." -ForegroundColor Green
+            Write-Host "      OK: Configured Remote Web Server (127.0.0.1:8085, minimized)." -ForegroundColor Green
         } catch {
             Write-Host "      WARN: Could not write LHM config (set manually: Options -> Remote Web Server -> 8085 -> Run)." -ForegroundColor Yellow
         }
 
-        # Register a real Windows Scheduled Task so LHM auto-starts elevated at every logon (no manual toggle needed)
-        # Uses a single UAC prompt that both registers the task AND starts LHM immediately.
-        try {
-            $taskName = 'Deskbar_LibreHardwareMonitor'
-            $escExe = $lhmExe -replace "'", "''"
-            $elevCmd = "schtasks.exe /Create /F /SC ONLOGON /RL HIGHEST /TN '$taskName' /TR '\`"$escExe\`"' | Out-Null; Start-Process -FilePath '$escExe' -WorkingDirectory '$(($lhmDir -replace "'", "''"))'"
-            Write-Host "      Registering auto-start task & launching LHM (approve UAC prompt)..." -ForegroundColor Gray
-            $proc = Start-Process -FilePath 'powershell.exe' -ArgumentList "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command `"$elevCmd`"" -Verb RunAs -PassThru -Wait -ErrorAction Stop
-            for ($i = 0; $i -lt 12; $i++) {
-                Start-Sleep -Milliseconds 700
-                try {
-                    $null = Invoke-RestMethod -Uri 'http://127.0.0.1:8085/data.json' -TimeoutSec 2 -ErrorAction Stop
-                    $lhmLive = $true
-                    break
-                } catch {}
+        # Register logon task & launch LHM cleanly (NO hidden double-UAC -Wait hang!)
+        $taskName = 'Deskbar_LibreHardwareMonitor'
+        if ($isAdmin) {
+            try {
+                $null = & schtasks.exe /Create /F /SC ONLOGON /RL HIGHEST /TN $taskName /TR "`"$lhmExe`"" 2>&1
+                Start-Process -FilePath $lhmExe -WorkingDirectory $lhmDir -WindowStyle Minimized
+                Write-Host "      OK: Registered auto-start task ($taskName) & launched LHM." -ForegroundColor Green
+            } catch {
+                Write-Host "      WARN: Could not register task: $($_.Exception.Message)" -ForegroundColor Yellow
             }
-            if ($lhmLive) {
-                Write-Host "      OK: LibreHardwareMonitor live on port 8085 & auto-starts at every login!" -ForegroundColor Green
-            } else {
-                Write-Host "      INFO: Task registered and LHM launched. Check Options -> Remote Web Server -> Run if sensors stay empty." -ForegroundColor Yellow
+        } else {
+            try {
+                Write-Host "      Launching LHM (approve UAC prompt if shown)..." -ForegroundColor Gray
+                Start-Process -FilePath $lhmExe -WorkingDirectory $lhmDir -Verb RunAs -ErrorAction Stop
+            } catch {
+                Write-Host "      WARN: Elevation cancelled. Re-run SETUP.cmd as Admin for auto-start." -ForegroundColor Yellow
             }
-        } catch {
-            Write-Host "      WARN: UAC prompt cancelled or failed. You can start LibreHardwareMonitor as Admin later." -ForegroundColor Yellow
+        }
+
+        # Fast non-blocking port poll (max ~6 seconds, visible progress!)
+        Write-Host -NoNewline "      Waiting for port 8085" -ForegroundColor Gray
+        for ($i = 0; $i -lt 15; $i++) {
+            if (Test-LocalPort 8085 200) { $lhmLive = $true; break }
+            Write-Host -NoNewline "." -ForegroundColor Gray
+            Start-Sleep -Milliseconds 400
+        }
+        Write-Host ""
+        if ($lhmLive) {
+            Write-Host "      OK: LibreHardwareMonitor live on port 8085!" -ForegroundColor Green
+        } else {
+            Write-Host "      INFO: LHM is starting in the background (sensors will appear automatically)." -ForegroundColor Yellow
         }
     } else {
         Write-Host "      SKIP: winget unavailable or LHM install skipped (optional for temps/fans)." -ForegroundColor Yellow
@@ -225,7 +245,7 @@ if ($weRoot) {
 
         if (Get-Process -Name 'wallpaper64','wallpaper32' -ErrorAction SilentlyContinue) {
             Get-Process -Name 'webwallpaper64','webwallpaper32' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-            Start-Sleep -Milliseconds 1200
+            Start-Sleep -Milliseconds 1000
             & $weExe -control openWallpaper -file (($dst -replace '\\', '/') + '/index.html')
             Write-Host "      OK: Loaded Deskbar in Wallpaper Engine!" -ForegroundColor Green
         } else {
@@ -234,7 +254,7 @@ if ($weRoot) {
         }
     } catch {
         Write-Host "      ERROR: Could not copy wallpaper files: $($_.Exception.Message)" -ForegroundColor Red
-        Write-Host "      Try running SETUP.cmd as Administrator or pick wallpaper\index.html manually in Wallpaper Engine." -ForegroundColor Yellow
+        Write-Host "      Pick wallpaper\index.html manually inside Wallpaper Engine." -ForegroundColor Yellow
     }
 } else {
     Write-Host "      WARN: Wallpaper Engine installation was not found automatically." -ForegroundColor Yellow
@@ -243,7 +263,7 @@ if ($weRoot) {
 }
 
 Write-Host ""
-Write-Host "Tip: For smooth animations, set Wallpaper Engine -> Settings -> Performance -> FPS to 60 or 144." -ForegroundColor Gray
+Write-Host "Tip: Set Wallpaper Engine -> Settings -> Performance -> FPS to 60 or 144." -ForegroundColor Gray
 Write-Host "     (Keep 'Other application fullscreen' = Pause so games lose ~0 FPS.)" -ForegroundColor Gray
 Write-Host ""
 Write-Host "Done!" -ForegroundColor Green
