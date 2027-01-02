@@ -58,6 +58,22 @@ $statsScript = {
     $fullName  = (Get-LocalUser -Name $env:USERNAME).FullName
     $firstName = if ($fullName) { ($fullName.Trim() -split '\s+')[0] } else { $env:USERNAME }
 
+    # FAST_FIRST_SNAPSHOT: publish basic CPU/RAM/OS immediately before slow Win32_DiskDrive association query
+    try {
+        $fNow = Get-Date
+        $fCpu = (Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'").PercentProcessorTime
+        $fRamTot = [double]$osInfo.TotalVisibleMemorySize * 1KB
+        $fRamFree = [double]$osInfo.FreePhysicalMemory * 1KB
+        $shared.StatsJson = (@{
+            ts = [long]([DateTimeOffset]$fNow).ToUnixTimeMilliseconds()
+            host = $env:COMPUTERNAME; user = $env:USERNAME; name = $firstName
+            os = $osName; cpuName = $cpuName; gpuName = $gpuName; cores = $cores
+            cpu = $fCpu; gpu = $null; ramTot = $fRamTot; ramUsed = $fRamTot - $fRamFree
+            uptime = [int]($fNow - $osInfo.LastBootUpTime).TotalSeconds
+            disks = @(); down = 0; up = 0; ping = $null; pingHost = $PingHost
+            topCpu = @(); topRam = @(); hw = $null
+        } | ConvertTo-Json -Compress)
+    } catch {}
     $driveModel = @{}
     foreach ($dd in Get-CimInstance Win32_DiskDrive) {
         foreach ($part in Get-CimAssociatedInstance -InputObject $dd -ResultClassName Win32_DiskPartition) {
