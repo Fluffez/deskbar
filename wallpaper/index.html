@@ -832,6 +832,53 @@
   }
 
 
+  /* ---------- Idle Compact Media Mode ---------- */
+  #c-music.mu-compact {
+    justify-content: center;
+  }
+  #c-music.mu-compact h2 {
+    margin-bottom: 6px;
+  }
+  #c-music.mu-compact #mu-eq,
+  #c-music.mu-compact #mu-src,
+  #c-music.mu-compact .mu-artist,
+  #c-music.mu-compact .mu-album,
+  #c-music.mu-compact .mu-bar,
+  #c-music.mu-compact .mu-time,
+  #c-music.mu-compact .mu-controls {
+    display: none !important;
+  }
+  #c-music.mu-compact .mu {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: left;
+    gap: 10px;
+    padding: 2px 0;
+  }
+  #c-music.mu-compact .mu-cover {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+    border-radius: 8px;
+    box-shadow: none;
+    background: rgba(255, 255, 255, .04);
+    border: 1px solid rgba(255, 255, 255, .07);
+    color: #71717a;
+    flex-shrink: 0;
+  }
+  #c-music.mu-compact .mu-info {
+    width: auto;
+    min-width: 0;
+  }
+  #c-music.mu-compact .mu-title {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: #8b8b93;
+    letter-spacing: 0;
+  }
+
   #bg-video {
     position: fixed;
     inset: 0;
@@ -2022,7 +2069,9 @@ const MU = { state: 0, pos: 0, dur: 0, at: 0, title: '', colors: null };
 const MI = window.wallpaperMediaIntegration || { PLAYBACK_STOPPED: 0, PLAYBACK_PLAYING: 1, PLAYBACK_PAUSED: 2 };
 function musicIdle() { return !MU.title || MU.state === MI.PLAYBACK_STOPPED; }
 function updateMusic() {
-  $('c-music').classList.toggle('idle', S.musicHideIdle && musicIdle());
+  const idle = musicIdle();
+  $('c-music').classList.toggle('idle', S.musicHideIdle && idle);
+  $('c-music').classList.toggle('mu-compact', !S.musicHideIdle && idle);
   $('mu-title').textContent = MU.title || t('no_track');
   setTxt($('mu-state'), '');
   const eq = $('mu-eq');
@@ -2032,6 +2081,7 @@ function updateMusic() {
   if (ico) ico.innerHTML = playing ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
   applyAccents();
   updateGroups();
+  reflowLayout();
 }
 if (window.wallpaperRegisterMediaPropertiesListener) {
   window.wallpaperRegisterMediaPropertiesListener(e => {
@@ -2165,6 +2215,88 @@ const VISIBILITY = {
   showres: 'r-res', showuptime: 'r-up', showwarning: 'offline'
 };
 const shown = id => { const c = $(id).classList; return !c.contains('off') && !c.contains('idle'); };
+function reflowLayout() {
+  const cards = ['c-weather', 'c-music', 'c-perf', 'c-sensors', 'c-disks', 'c-net', 'c-top', 'c-sys'];
+  const el = id => $(id);
+  const clear = () => {
+    for (const id of cards) {
+      const c = el(id);
+      if (!c) continue;
+      c.style.gridColumn = '';
+      c.style.gridRow = '';
+    }
+    const m = document.querySelector('main');
+    if (m) m.style.gridTemplateColumns = '';
+  };
+  clear();
+  const wide = window.matchMedia && window.matchMedia('(orientation: landscape) and (min-width: 960px)').matches;
+  if (!wide) return;
+
+  const layout = document.documentElement.getAttribute('data-layout') || 'bento';
+  const vis = id => {
+    const c = el(id);
+    return !!c && !c.classList.contains('off') && !c.classList.contains('idle');
+  };
+
+  if (layout === 'bento' || layout === 'reversed') {
+    const colA = layout === 'bento' ? '1' : '3';
+    const colC = layout === 'bento' ? '3' : '1';
+    const wxV = vis('c-weather');
+    const muV = vis('c-music');
+    const muCompact = muV && el('c-music').classList.contains('mu-compact');
+    if (wxV && !muV) { el('c-weather').style.gridColumn = colA; el('c-weather').style.gridRow = '2 / 6'; }
+    else if (!wxV && muV) { el('c-music').style.gridColumn = colA; el('c-music').style.gridRow = '2 / 6'; }
+    else if (wxV && muV && muCompact) {
+      el('c-weather').style.gridColumn = colA; el('c-weather').style.gridRow = '2 / 5';
+      el('c-music').style.gridColumn = colA; el('c-music').style.gridRow = '5 / 6';
+    }
+
+    const pfV = vis('c-perf');
+    const snV = vis('c-sensors');
+    if (pfV && !snV) { el('c-perf').style.gridColumn = '2'; el('c-perf').style.gridRow = '2 / 6'; }
+    else if (!pfV && snV) { el('c-sensors').style.gridColumn = '2'; el('c-sensors').style.gridRow = '2 / 6'; }
+
+    const side = ['c-disks', 'c-net', 'c-top', 'c-sys'].filter(vis);
+    if (side.length > 0 && side.length < 4) {
+      const spans = {
+        1: ['2 / 6'],
+        2: ['2 / 4', '4 / 6'],
+        3: ['2 / 3', '3 / 4', '4 / 6']
+      }[side.length];
+      side.forEach((id, i) => {
+        el(id).style.gridColumn = colC;
+        el(id).style.gridRow = spans[i];
+      });
+    }
+  } else if (layout === 'rightdock' || layout === 'leftdock') {
+    const wxV = vis('c-weather');
+    const muV = vis('c-music');
+    if (wxV && !muV) el('c-weather').style.gridColumn = '1 / -1';
+    else if (!wxV && muV) el('c-music').style.gridColumn = '1 / -1';
+
+    const pfV = vis('c-perf');
+    const snV = vis('c-sensors');
+    if (pfV && !snV) el('c-perf').style.gridRow = '3 / 5';
+    else if (!pfV && snV) el('c-sensors').style.gridRow = '3 / 5';
+
+    const dkV = vis('c-disks');
+    const ntV = vis('c-net');
+    if (dkV && !ntV) el('c-disks').style.gridColumn = '1 / -1';
+    else if (!dkV && ntV) el('c-net').style.gridColumn = '1 / -1';
+  } else if (layout === 'cinema') {
+    const bar = ['c-weather', 'c-music', 'c-perf', 'c-disks', 'c-net'].filter(vis);
+    const m = document.querySelector('main');
+    if (bar.length > 0 && bar.length < 5 && m) {
+      m.style.gridTemplateColumns = bar.map(id => id === 'c-perf' ? 'minmax(0, 1.25fr)' : 'minmax(0, 1fr)').join(' ');
+      bar.forEach((id, i) => {
+        el(id).style.gridColumn = String(i + 1);
+        el(id).style.gridRow = '3';
+      });
+    }
+  }
+}
+window.addEventListener('resize', reflowLayout);
+
 function updateGroups() {
   const analog = S.clock && S.clockStyle !== 'digital', digital = S.clock && S.clockStyle !== 'analog';
   $('w-analog').classList.toggle('off', !analog);
@@ -2179,6 +2311,7 @@ function updateGroups() {
   $('row-a').classList.toggle('off', !['c-weather', 'c-music'].some(shown));
   $('row-b').classList.toggle('off', !['c-disks', 'c-net'].some(shown));
   $('row-c').classList.toggle('off', !['c-top', 'c-sys'].some(shown));
+  reflowLayout();
   autoFit();
   drawSpark();
 }
@@ -2330,7 +2463,7 @@ window.wallpaperPropertyListener = {
 
     if (p.analognumbers) { S.analogNumbers = p.analognumbers.value; buildAnalog(); }
     if (p.theme) document.documentElement.dataset.theme = p.theme.value;
-    if (p.layoutpreset) { document.documentElement.dataset.layout = p.layoutpreset.value || 'bento'; if (layout && layout.pinned) { layout = { pinned: false, fit: 1, w: {}, def: {} }; saveLayout(); draggables().forEach(applyPos); } setTimeout(() => { drawSpark(); }, 60); }
+    if (p.layoutpreset) { document.documentElement.dataset.layout = p.layoutpreset.value || 'bento'; if (layout && layout.pinned) { layout = { pinned: false, fit: 1, w: {}, def: {} }; saveLayout(); draggables().forEach(applyPos); } reflowLayout(); setTimeout(() => { drawSpark(); }, 60); }
     if (p.language) setLanguage(p.language.value);
     if (p.font) { const fv = p.font.value || 'geist'; document.body.dataset.font = fv; document.documentElement.style.setProperty('--font-active', FONTS[fv] || FONTS.geist); document.body.style.fontFamily = FONTS[fv] || ''; }
     if (p.uiscale) root.setProperty('--scale', p.uiscale.value / 100);
