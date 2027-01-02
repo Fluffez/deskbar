@@ -868,6 +868,71 @@
     letter-spacing: 0.02em;
   }
 
+
+  /* ---------- Smooth Connecting / Loading State ---------- */
+  #offline {
+    position: relative;
+    overflow: hidden;
+  }
+  body.connecting #offline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #d4d4d8;
+    background: rgba(20, 20, 22, .90);
+    border: 1px solid rgba(154, 107, 255, .28);
+  }
+  body.connecting #offline::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--accent);
+    flex: none;
+    animation: deskbar-pulse 1.15s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+  body.connecting #offline::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(154, 107, 255, .14), transparent);
+    transform: translateX(-100%);
+    animation: deskbar-shimmer 1.6s cubic-bezier(.4, 0, .2, 1) infinite;
+    pointer-events: none;
+    will-change: transform;
+  }
+  @keyframes deskbar-pulse {
+    0%, 100% { transform: scale(.72); opacity: .45; }
+    50%      { transform: scale(1.18); opacity: 1; }
+  }
+  @keyframes deskbar-shimmer {
+    to { transform: translateX(100%); }
+  }
+  body.connecting .live {
+    opacity: .62;
+    transition: opacity .35s ease;
+  }
+  body.offline .live {
+    opacity: .35;
+    transition: opacity .35s ease;
+  }
+  .live {
+    transition: opacity .35s ease;
+  }
+  /* Subtle copy feedback state for GitHub link */
+  #offline a.copied, .hw-msg a.copied {
+    color: #4ade80 !important;
+    text-decoration: none !important;
+  }
+  #offline a, .hw-msg a {
+    position: relative;
+    z-index: 5;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+  }
+
 </style>
 </head>
 <body>
@@ -1085,7 +1150,7 @@ let LANG = 'en';
 const t = (k, ...args) => String(I18N[LANG][k] ?? I18N.en[k] ?? k).replace(/\{(\d)\}/g, (_, i) => args[i]);
 function applyI18n() {
   document.documentElement.lang = LANG;
-  document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n]').forEach(el => { if (el.id === 'offline' && connState === 'connecting') return; el.innerHTML = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-label]').forEach(el => { el.dataset.label = t(el.dataset.i18nLabel); });
 }
 const S = {
@@ -1257,10 +1322,67 @@ function drawSpark() {
 
 /* ---------- Dati di sistema (da stats.js) ---------- */
 let last = null;
-function setOnline(on) { document.body.classList.toggle('offline', !on); }
+let connState = 'connecting';
+const HELPER_SEEN_KEY = 'vsc-helper-seen-v1';
+let helperEverSeen = false;
+try { helperEverSeen = localStorage.getItem(HELPER_SEEN_KEY) === '1'; } catch {}
+let bootAt = performance.now();
+let lastWakeAt = bootAt;
+
+function setConnState(state) {
+  connState = state;
+  document.body.classList.toggle('online', state === 'online');
+  document.body.classList.toggle('connecting', state === 'connecting');
+  document.body.classList.toggle('offline', state === 'offline');
+  const el = $('offline');
+  if (!el) return;
+  if (state === 'connecting') {
+    const msg = LANG === 'tr'
+      ? 'Deskbar helper ba\u011flan\u0131yor...'
+      : LANG === 'it'
+        ? 'Connessione a Deskbar helper...'
+        : 'Connecting to Deskbar helper...';
+    if (el.dataset.mode !== 'connecting') {
+      el.dataset.mode = 'connecting';
+      el.textContent = msg;
+    }
+  } else if (state === 'offline') {
+    if (el.dataset.mode !== 'offline') {
+      el.dataset.mode = 'offline';
+      el.innerHTML = t('offline');
+    }
+  }
+}
+function setOnline(on) {
+  if (on) {
+    if (!helperEverSeen) {
+      helperEverSeen = true;
+      try { localStorage.setItem(HELPER_SEEN_KEY, '1'); } catch {}
+    }
+    setConnState('online');
+  } else {
+    const graceMs = helperEverSeen ? 35000 : 5000;
+    const elapsed = performance.now() - Math.max(bootAt, lastWakeAt);
+    setConnState(elapsed < graceMs ? 'connecting' : 'offline');
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && connState !== 'online') {
+    lastWakeAt = performance.now();
+    setConnState('connecting');
+    loadStats();
+    pollMediaState();
+  }
+});
+window.addEventListener('focus', () => {
+  if (connState !== 'online') {
+    loadStats();
+    pollMediaState();
+  }
+});
 
 function apply(d) {
-  if (!d || Date.now() - d.ts > 22000) { setOnline(false); return; }
+  if (!d || !d.ts) { setOnline(false); return; }
   setOnline(true);
   last = d;
   const hw = d.hw || null;
@@ -1552,7 +1674,8 @@ async function loadStats() {
     apply(d);
   } catch (e) {
     // l'avviso compare solo se l'helper non risponde da un po', non per una richiesta persa
-    if (Date.now() - lastOk > 22000) setOnline(false);
+    setOnline(false);
+    if (connState === 'connecting') setTimeout(loadStats, 600);
   } finally { clearTimeout(timer); statsBusy = false; }
 }
 
@@ -1613,6 +1736,44 @@ async function loadStats() {
   window.addEventListener('blur', cancelSeek);
   document.addEventListener('visibilitychange', () => { if (document.hidden) cancelSeek(); });
 })();
+
+
+document.addEventListener('click', e => {
+  const a = e.target && e.target.closest ? e.target.closest('#offline a, .hw-msg a') : null;
+  if (!a) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const url = a.getAttribute('href') || 'https://github.com/Fluffez/deskbar/releases/latest';
+  const orig = a.dataset.origText || a.textContent;
+  a.dataset.origText = orig;
+  const flash = () => {
+    a.classList.add('copied');
+    a.textContent = LANG === 'tr' ? 'Kopyaland\u0131!' : LANG === 'it' ? 'Copiato!' : 'Copied!';
+    clearTimeout(a._cpT);
+    a._cpT = setTimeout(() => { a.textContent = orig; a.classList.remove('copied'); }, 1800);
+  };
+  const fallbackCopy = () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) { flash(); return; }
+    } catch {}
+    // Last resort: prompt so user can Ctrl+C immediately if CEF blocks clipboard entirely
+    try { window.prompt('Copy Deskbar link:', url); } catch {}
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(flash).catch(fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
+}, true);
 
 function showRes() {
   $('i-res').textContent = DEMO ? '1080 × 1920' : `${Math.round(screen.width * devicePixelRatio)} × ${Math.round(screen.height * devicePixelRatio)}`;
@@ -2027,9 +2188,32 @@ function updateBackground() {
     vid.classList.remove('active');
     curVideoSrc = '';
   }
-  const src = raw ? toFileUrl(raw) : '';
-  bg.style.backgroundImage = src ? `url("${src.replace(/"/g, '%22')}")` : '';
-  $('dim').style.opacity = src ? css('--dim') : 0;
+  if (raw) {
+    const src = toFileUrl(raw);
+    bg.style.backgroundImage = src ? `url("${src.replace(/"/g, '%22')}")` : '';
+    $('dim').style.opacity = src ? css('--dim') : 0;
+    return;
+  }
+  if (S.useWinBg && !DEMO) {
+    const winBgUrl = 'http://127.0.0.1:47811/winbg';
+    const probe = new Image();
+    probe.onload = () => {
+      if (!S.bgImage && S.useWinBg) {
+        bg.style.backgroundImage = `url("${winBgUrl}")`;
+        $('dim').style.opacity = css('--dim');
+      }
+    };
+    probe.onerror = () => {
+      if (!S.bgImage) {
+        bg.style.backgroundImage = '';
+        $('dim').style.opacity = 0;
+      }
+    };
+    probe.src = winBgUrl;
+    return;
+  }
+  bg.style.backgroundImage = '';
+  $('dim').style.opacity = 0;
 }
 let cityTimer = null;
 window.wallpaperPropertyListener = {
@@ -2046,6 +2230,7 @@ window.wallpaperPropertyListener = {
     set('showdiskio', 'diskIO'); set('showdisktemp', 'diskTemp');
     set('toptype', 'topType'); set('topcount', 'topCount', Number);
     set('musichideidle', 'musicHideIdle'); set('musiccolors', 'musicColors');
+    if (p.mediasource) { S.mediaSource = p.mediasource.value || 'auto'; curArtKey = ''; pollMediaState(); }
     set('nightdim', 'night'); set('nightfrom', 'nightFrom', Number); set('nightto', 'nightTo', Number); set('nightlevel', 'nightLevel', Number);
     set('accentcolor', 'accent'); set('accentcolor2', 'accent2');
     set('snapgrid', 'snap'); set('autofit', 'autoFit');
@@ -2069,9 +2254,13 @@ window.wallpaperPropertyListener = {
     if (p.uiscale) root.setProperty('--scale', p.uiscale.value / 100);
     if (p.cardopacity) root.setProperty('--card-op', p.cardopacity.value / 100);
     if (p.backgroundimage) S.bgImage = p.backgroundimage.value || '';
+    if (p.usewinbg) S.useWinBg = p.usewinbg.value;
+    if (p.bgfit) S.bgFit = p.bgfit.value || 'cover';
+    if (p.bgpos) S.bgPos = p.bgpos.value || 'center';
+    if (p.bgzoom) S.bgZoom = Number(p.bgzoom.value) || 100;
     if (p.showsky) S.sky = p.showsky.value;
     if (p.backgrounddim) root.setProperty('--dim', p.backgrounddim.value / 100);
-    if (p.backgroundimage || p.backgrounddim || p.showsky) updateBackground();
+    if (p.backgroundimage || p.usewinbg || p.bgfit || p.bgpos || p.bgzoom || p.backgrounddim || p.showsky) updateBackground();
     if (p.weathercity) {
       // il campo di testo invia un evento per ogni tasto: aspetta che l'utente finisca di scrivere
       S.weatherCity = (p.weathercity.value || '').trim();
@@ -2262,7 +2451,7 @@ updateBackground();
 draggables().forEach(applyPos);
 tick();
 showRes();
-setOnline(false);
+setConnState('connecting');
 loadStats();
 pollMediaState();
 setInterval(loadStats, 800);
