@@ -869,47 +869,6 @@
   }
 
 
-  /* ---------- Smooth Connecting / Loading State ---------- */
-  #offline {
-    position: relative;
-    overflow: hidden;
-  }
-  body.connecting #offline {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    color: #d4d4d8;
-    background: rgba(20, 20, 22, .90);
-    border: 1px solid rgba(154, 107, 255, .28);
-  }
-  body.connecting #offline::before {
-    content: "";
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: var(--accent);
-    flex: none;
-    animation: deskbar-pulse 1.15s ease-in-out infinite;
-    will-change: transform, opacity;
-  }
-  body.connecting #offline::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(154, 107, 255, .14), transparent);
-    transform: translateX(-100%);
-    animation: deskbar-shimmer 1.6s cubic-bezier(.4, 0, .2, 1) infinite;
-    pointer-events: none;
-    will-change: transform;
-  }
-  @keyframes deskbar-pulse {
-    0%, 100% { transform: scale(.72); opacity: .45; }
-    50%      { transform: scale(1.18); opacity: 1; }
-  }
-  @keyframes deskbar-shimmer {
-    to { transform: translateX(100%); }
-  }
   body.connecting .live {
     opacity: .62;
     transition: opacity .35s ease;
