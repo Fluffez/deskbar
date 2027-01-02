@@ -2289,18 +2289,18 @@ function toFileUrl(raw) {
 function applyBgTransform() {
   const vid = $('bg-video');
   const bg = $('bg');
-  const z = Math.max(100, Math.min(200, Number(S.bgZoom) || 100));
+  const z = Math.max(50, Math.min(200, Number(S.bgZoom) || 100));
   const fit = S.bgFit || 'cover';
   const pos = S.bgPos || 'center';
   bg.style.backgroundRepeat = 'no-repeat';
   bg.style.backgroundSize = fit === 'fill' ? '100% 100%' : fit;
   bg.style.backgroundPosition = pos;
   bg.style.transformOrigin = pos;
-  bg.style.transform = z > 100 ? `scale(${(z / 100).toFixed(3)})` : '';
+  bg.style.transform = z !== 100 ? `scale(${(z / 100).toFixed(3)})` : '';
   vid.style.objectFit = fit;
   vid.style.objectPosition = pos;
   vid.style.transformOrigin = pos;
-  vid.style.transform = z > 100 ? `scale(${(z / 100).toFixed(3)})` : '';
+  vid.style.transform = z !== 100 ? `scale(${(z / 100).toFixed(3)})` : '';
 }
 function updateBackground() {
   const vid = $('bg-video');
