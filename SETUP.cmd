@@ -31,12 +31,13 @@ if not exist "%SELF_DIR%SETUP.ps1" (
 )
 
 net session >nul 2>&1
-if %errorlevel% neq 0 (
-    echo Requesting Administrator privileges...
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "try { Start-Process -FilePath '%~f0' -Verb RunAs -ErrorAction Stop; exit 0 } catch { exit 1 }"
-    if %errorlevel% equ 0 exit /b
-    echo Continuing without Administrator privileges...
-)
+if not errorlevel 1 goto :run
+echo Requesting Administrator privileges...
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "try { Start-Process -FilePath '%~f0' -Verb RunAs -ErrorAction Stop; exit 0 } catch { exit 1 }"
+if not errorlevel 1 exit /b 0
+echo Continuing without Administrator privileges...
+
+:run
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0SETUP.ps1"
 echo.
 pause
