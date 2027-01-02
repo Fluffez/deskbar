@@ -1856,42 +1856,61 @@ async function loadStats() {
 })();
 
 
-document.addEventListener('click', e => {
-  const a = e.target && e.target.closest ? e.target.closest('#offline a, .hw-msg a') : null;
-  if (!a) return;
-  e.preventDefault();
-  e.stopPropagation();
-  const url = a.getAttribute('href') || 'https://github.com/Fluffez/deskbar/releases/latest';
-  const orig = a.dataset.origText || a.textContent;
-  a.dataset.origText = orig;
-  const flash = () => {
+(function bindCopyLink() {
+  const URL = 'https://github.com/Fluffez/deskbar/releases/latest';
+  let lastCopyAt = 0;
+  function flashLink(a) {
+    if (!a) return;
+    const orig = a.dataset.origText || a.textContent;
+    a.dataset.origText = orig;
     a.classList.add('copied');
     a.textContent = LANG === 'tr' ? 'Kopyaland\u0131!' : LANG === 'it' ? 'Copiato!' : 'Copied!';
     clearTimeout(a._cpT);
     a._cpT = setTimeout(() => { a.textContent = orig; a.classList.remove('copied'); }, 1800);
-  };
-  let copied = false;
-  try {
-    const ta = document.createElement('textarea');
-    ta.value = url;
-    ta.setAttribute('readonly', '');
-    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.01';
-    document.body.appendChild(ta);
-    ta.focus();
-    ta.select();
-    ta.setSelectionRange(0, url.length);
-    copied = !!document.execCommand('copy');
-    document.body.removeChild(ta);
-  } catch {}
-  if (copied) { flash(); return; }
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url).then(flash).catch(() => {
-      try { window.prompt('Copy Deskbar link:', url); } catch {}
-    });
-  } else {
-    try { window.prompt('Copy Deskbar link:', url); } catch {}
   }
-}, true);
+  function handleCopy(e) {
+    const a = e.target && e.target.closest ? e.target.closest('#offline a, .hw-msg a') : null;
+    const chip = !a && connState === 'offline' && e.target && e.target.closest ? e.target.closest('#offline') : null;
+    const linkEl = a || (chip ? chip.querySelector('a') : null);
+    if (!linkEl) return;
+    const now = performance.now();
+    if (now - lastCopyAt < 250) return;
+    lastCopyAt = now;
+    e.preventDefault();
+    e.stopPropagation();
+    const url = linkEl.getAttribute('href') || URL;
+    // Try native clipboard FIRST before touching DOM focus
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => flashLink(linkEl)).catch(() => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = url;
+          ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) flashLink(linkEl);
+        } catch {}
+      });
+    } else {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) flashLink(linkEl);
+      } catch {}
+    }
+  }
+  document.addEventListener('pointerup', handleCopy, true);
+  document.addEventListener('click', handleCopy, true);
+})();
 
 function showRes() {
   $('i-res').textContent = DEMO ? '1080 × 1920' : `${Math.round(screen.width * devicePixelRatio)} × ${Math.round(screen.height * devicePixelRatio)}`;
