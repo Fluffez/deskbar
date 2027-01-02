@@ -1426,7 +1426,7 @@ function setOnline(on) {
     }
     setConnState('online');
   } else {
-    const graceMs = helperEverSeen ? 35000 : 5000;
+    const graceMs = 4000;
     const elapsed = performance.now() - Math.max(bootAt, lastWakeAt);
     setConnState(elapsed < graceMs ? 'connecting' : 'offline');
   }
@@ -1434,7 +1434,7 @@ function setOnline(on) {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && connState !== 'online') {
     lastWakeAt = performance.now();
-    setConnState('connecting');
+    if (!last) setConnState('connecting');
     loadStats();
     pollMediaState();
   }
@@ -1447,9 +1447,10 @@ window.addEventListener('focus', () => {
 });
 
 function apply(d) {
-  if (!d || !d.ts) { setOnline(false); return; }
+  if (!d || !d.ts) { return; }
   setOnline(true);
   last = d;
+  try { localStorage.setItem('vsc-last-stats-v1', JSON.stringify(d)); } catch {}
   const hw = d.hw || null;
 
   setGauge('cpu', d.cpu);
@@ -2592,7 +2593,12 @@ updateBackground();
 draggables().forEach(applyPos);
 tick();
 showRes();
-setConnState('connecting');
+let bootedFromCache = false;
+try {
+  const cached = JSON.parse(localStorage.getItem('vsc-last-stats-v1') || 'null');
+  if (cached && cached.ts) { apply(cached); bootedFromCache = true; }
+} catch {}
+if (!bootedFromCache) setConnState('connecting');
 loadStats();
 pollMediaState();
 setInterval(loadStats, 800);
