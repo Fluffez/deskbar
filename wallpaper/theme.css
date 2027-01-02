@@ -146,7 +146,7 @@ body.no-grain::after {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  height: 14px;
+  height: 16px;
   margin-left: 8px;
   vertical-align: middle;
 }
@@ -158,14 +158,14 @@ body.no-grain::after {
   border-radius: 99px;
   background: var(--accent);
   transform-origin: center;
-  transform: scaleY(0.18);
+  transform: scaleY(0.14);
   will-change: transform;
   transition: opacity 0.2s ease;
 }
 
 .eq-bars.paused .eq-bar {
-  transform: scaleY(0.16);
-  opacity: 0.38;
+  transform: scaleY(0.14);
+  opacity: 0.35;
 }
 
 @media (prefers-reduced-motion: reduce) {
